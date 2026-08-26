@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Permits Hub — Health Permits</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#0B2E45;--bg2:#0D3D5C;--bg3:#0F4A6E;--bg4:#184F72;
+  --border:rgba(201,160,82,0.18);--border2:rgba(201,160,82,0.32);
+  --text:#F0E8D6;--text2:#A8BFCD;--text3:#6A8EA3;
+  --accent:#C9A052;--accent2:#A8832A;
+  --accent-dim:rgba(201,160,82,0.15);--accent-dim2:rgba(201,160,82,0.25);
+  --red:#E05C5C;--red-dim:rgba(224,92,92,0.15);
+  --amber:#E0A030;--amber-dim:rgba(224,160,48,0.15);
+  --blue:#5B9EC9;--blue-dim:rgba(91,158,201,0.18);
+  --green:#3DAA72;--green-dim:rgba(61,170,114,0.18);
+  --r:8px;--r-sm:5px;--r-lg:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+#tela-login{overflow:auto;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;display:flex;height:100vh;}
+
+.sidebar{width:215px;background:#071E2E;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;height:100vh;}
+.sb-logo{padding:20px 16px 16px;border-bottom:1px solid var(--border);}
+.sb-logo .wordmark{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:#E8D4A8;letter-spacing:-0.02em;}
+.sb-logo .wordmark span{color:#C9A052;}
+.sb-logo .role-pill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;background:rgba(184,149,42,0.15);border:1px solid rgba(184,149,42,0.3);border-radius:20px;padding:2px 8px;font-size:10px;color:#C9A052;font-family:'DM Mono',monospace;letter-spacing:0.04em;}
+.sb-section{padding:10px 8px 4px;}
+.sb-label{font-size:9px;font-family:'DM Mono',monospace;letter-spacing:0.1em;color:rgba(184,149,42,0.6);text-transform:uppercase;padding:0 8px;margin-bottom:3px;}
+.sb-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;color:rgba(245,237,213,0.75);font-size:12.5px;transition:all .15s;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;}
+.sb-item:hover{background:rgba(255,255,255,0.05);color:#F5EDD5;}
+.sb-item.active{background:rgba(184,149,42,0.12);color:#C9A052;}
+.sb-item .si-icon{width:15px;text-align:center;font-size:13px;flex-shrink:0;}
+.sb-item .si-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:600;padding:1px 5px;border-radius:10px;font-family:'DM Mono',monospace;}
+.sb-item .si-count{margin-left:auto;font-size:10px;color:#666;font-family:'DM Mono',monospace;}
+.sb-bottom{padding:8px;border-top:1px solid var(--border);margin-top:auto;}
+.role-btn{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:12px;transition:all .15s;border:1px solid rgba(184,149,42,0.3);background:rgba(184,149,42,0.08);color:rgba(245,237,213,0.8);width:100%;font-family:'DM Sans',sans-serif;margin-bottom:6px;}
+.role-btn:hover{color:#F5EDD5;}
+.role-btn.danger{border-color:rgba(192,57,43,0.3);background:rgba(192,57,43,0.08);color:rgba(245,237,213,0.55);font-size:11px;}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh;}
+.topbar{height:52px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;flex-shrink:0;background:var(--bg2);}
+.topbar-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-dim);border:1px solid rgba(184,149,42,0.3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#C9A052;font-family:'DM Mono',monospace;}
+
+.content{flex:1;overflow-y:auto;padding:24px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px;}
+
+.page{display:none;}
+.page.active{display:block;}
+
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;}
+.page-header h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:600;}
+.page-header p{font-size:12px;color:var(--text2);margin-top:3px;}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r-sm);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;border:none;white-space:nowrap;}
+.btn-accent{background:var(--accent);color:#0E0F11;}
+.btn-accent:hover{background:var(--accent2);}
+.btn-ghost{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+.btn-ghost:hover{background:var(--bg3);color:var(--text);}
+.btn-sm{padding:5px 10px;font-size:11.5px;}
+.btn-danger{background:var(--red-dim);border:1px solid rgba(192,57,43,0.2);color:var(--red);}
+.btn:disabled{opacity:0.55;cursor:default;}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;margin-bottom:14px;}
+.card-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:600;color:#A8BFCD;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:14px;}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;transition:all .15s;}
+.metric[onclick]:hover{border-color:var(--border2);box-shadow:0 2px 8px rgba(184,149,42,0.1);cursor:pointer;}
+.metric.dark{background:linear-gradient(135deg,#071E2E,#0D3D5C);border-color:rgba(184,149,42,0.4);}
+.metric.dark .metric-val{color:#F0E8D6;}
+.metric.dark .metric-lbl{color:rgba(201,160,82,0.7);}
+.metric.dark .metric-sub{color:rgba(201,160,82,0.5);}
+.metric-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);line-height:1;}
+.metric-val.accent{color:#C9A052;}
+.metric-val.red{color:var(--red);}
+.metric-val.amber{color:var(--amber);}
+.metric-val.green{color:var(--green);}
+.metric-lbl{font-size:10px;color:var(--text2);margin-top:5px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;}
+.metric-sub{font-size:10px;color:var(--text3);margin-top:3px;}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap;}
+.b-green{background:var(--green-dim);color:var(--green);}
+.b-amber{background:var(--amber-dim);color:var(--amber);}
+.b-red{background:var(--red-dim);color:var(--red);}
+.b-blue{background:var(--blue-dim);color:var(--blue);}
+.b-gray{background:rgba(201,160,82,0.08);color:var(--text2);}
+.b-accent{background:rgba(184,149,42,0.12);color:#C9A052;}
+
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{text-align:left;font-size:10px;color:#A89E7E;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.07em;padding:0 10px 10px;border-bottom:1px solid var(--border);}
+tbody td{padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr{cursor:pointer;transition:background .12s;}
+tbody tr:hover td{background:var(--bg3);}
+.td-main strong{font-size:12.5px;font-weight:500;display:block;}
+.td-main small{font-size:11px;color:var(--text3);}
+
+.sla-bar{height:4px;border-radius:2px;background:#1A4D6A;margin-top:5px;overflow:hidden;width:80px;}
+.sla-fill{height:100%;border-radius:2px;}
+.sla-ok .sla-fill{background:var(--green);}
+.sla-warn .sla-fill{background:var(--amber);}
+.sla-over .sla-fill{background:var(--red);}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.fg label{font-size:11px;color:var(--text2);font-weight:500;}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:rgba(184,149,42,0.5);}
+.fg textarea{resize:vertical;min-height:70px;}
+.form-actions{display:flex;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
+
+.tabs{display:flex;gap:2px;background:var(--bg3);border-radius:var(--r-sm);padding:3px;margin-bottom:16px;width:fit-content;}
+.tab-btn{padding:6px 14px;border-radius:4px;font-size:12px;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.tab-btn.active{background:var(--bg4);color:var(--text);font-weight:500;}
+
+.tl{display:flex;flex-direction:column;}
+.tl-step{display:flex;gap:12px;}
+.tl-left{display:flex;flex-direction:column;align-items:center;}
+.tl-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;}
+.tl-line{width:1px;flex:1;min-height:18px;margin:3px 0;}
+.tl-step:last-child .tl-line{display:none;}
+.tl-body{padding-bottom:18px;flex:1;padding-top:3px;}
+.tl-name{font-size:12.5px;font-weight:500;}
+.tl-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+.tl-done .tl-dot{background:var(--green-dim);color:var(--green);}
+.tl-done .tl-line{background:rgba(46,125,82,0.15);}
+.tl-active .tl-dot{background:var(--accent-dim);color:#C9A052;border:1px solid rgba(184,149,42,0.4);}
+.tl-active .tl-line{background:var(--border);}
+.tl-wait .tl-dot{background:var(--bg4);color:var(--text3);}
+.tl-wait .tl-line{background:var(--border);}
+
+.flow-canvas{display:flex;gap:0;overflow-x:auto;padding-bottom:8px;}
+.flow-stage{display:flex;align-items:center;gap:0;flex-shrink:0;}
+.flow-node{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:10px 14px;min-width:130px;cursor:pointer;transition:all .15s;}
+.flow-node:hover{border-color:rgba(184,149,42,0.35);background:var(--bg4);}
+.flow-node.fn-active{border-color:#C9A052;background:var(--accent-dim);}
+.flow-node .fn-num{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-bottom:4px;}
+.flow-node .fn-name{font-size:12px;font-weight:500;}
+.flow-node .fn-sla{font-size:10px;color:var(--text3);margin-top:3px;}
+.flow-arrow{color:var(--text3);padding:0 4px;font-size:14px;flex-shrink:0;display:flex;align-items:center;}
+.flow-add{background:transparent;border:1px dashed var(--border2);border-radius:var(--r);padding:10px 14px;min-width:90px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text3);font-size:12px;transition:all .15s;font-family:'DM Sans',sans-serif;flex-shrink:0;}
+.flow-add:hover{border-color:rgba(184,149,42,0.4);color:#C9A052;background:var(--accent-dim);}
+
+.checklist{display:flex;flex-direction:column;gap:6px;}
+.check-item{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg3);border-radius:var(--r-sm);border:1px solid var(--border);cursor:pointer;transition:all .15s;}
+.check-item.done{opacity:0.55;}
+.check-box{width:16px;height:16px;border-radius:4px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;color:#C9A052;flex-shrink:0;}
+.check-item.done .check-box{background:var(--green-dim);border-color:rgba(46,125,82,0.3);color:var(--green);}
+.check-label{font-size:12px;}
+.check-item.done .check-label{text-decoration:line-through;color:var(--text3);}
+
+.chat-wrap{display:flex;flex-direction:column;gap:10px;max-height:260px;overflow-y:auto;}
+.chat-msg{display:flex;gap:8px;}
+.chat-msg.mine{flex-direction:row-reverse;}
+.chat-avatar{width:24px;height:24px;border-radius:50%;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:var(--text2);flex-shrink:0;font-family:'DM Mono',monospace;}
+.chat-bubble{background:var(--bg3);border:1px solid var(--border);border-radius:8px;border-top-left-radius:2px;padding:8px 10px;max-width:78%;}
+.chat-msg.mine .chat-bubble{background:rgba(201,160,82,0.12);border-color:rgba(201,160,82,0.28);border-top-right-radius:2px;border-top-left-radius:8px;}
+.chat-bubble p{font-size:12px;line-height:1.5;}
+.chat-bubble .chat-meta{font-size:10px;color:var(--text3);margin-top:3px;}
+.chat-input-wrap{display:flex;gap:8px;margin-top:10px;}
+.chat-input-wrap input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;}
+.chat-input-wrap input:focus{border-color:rgba(184,149,42,0.4);}
+
+.doc-zone{border:1px dashed var(--border2);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;transition:all .15s;margin-top:10px;}
+.doc-zone:hover{border-color:rgba(184,149,42,0.4);background:var(--accent-dim);}
+.doc-zone p{font-size:12px;color:var(--text3);margin-top:4px;}
+.doc-list-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:6px;}
+.doc-name{font-size:12px;display:flex;align-items:center;gap:6px;}
+.doc-name a{color:var(--text);text-decoration:none;}
+.doc-name a:hover{color:var(--accent);text-decoration:underline;}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-lg);padding:22px;width:560px;max-width:96vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.modal-header h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;}
+.modal-close{background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:2px 6px;border-radius:4px;}
+.modal-close:hover{background:var(--bg4);}
+
+.alert-banner{background:var(--amber-dim);border:1px solid rgba(200,116,0,0.2);border-radius:var(--r-sm);padding:10px 12px;font-size:12px;color:var(--amber);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.alert-banner.red{background:var(--red-dim);border-color:rgba(192,57,43,0.2);color:var(--red);}
+.info-box{background:rgba(201,160,82,0.10);border:1px solid rgba(201,160,82,0.25);border-radius:var(--r-sm);padding:10px 12px;font-size:12px;color:#A8BFCD;}
+
+.cliente-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;cursor:pointer;transition:all .15s;}
+.cliente-card:hover{border-color:var(--border2);background:var(--bg3);}
+.cliente-stats{display:flex;gap:20px;align-items:center;}
+.cs-val{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;}
+.cs-lbl{font-size:9px;color:#A89E7E;font-family:'DM Mono',monospace;text-transform:uppercase;}
+
+.alerta-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all .15s;}
+.alerta-card:hover{border-color:var(--border2);background:var(--bg3);}
+.alerta-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+
+.proc-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s;}
+.proc-card:hover{border-color:var(--border2);background:var(--bg3);}
+.proc-flow{display:flex;overflow-x:auto;margin-top:10px;}
+.proc-stage{padding:6px 10px;background:var(--bg3);border:1px solid var(--border);font-size:10.5px;font-weight:500;color:var(--text3);min-width:80px;text-align:center;flex-shrink:0;}
+.proc-stage:not(:first-child){border-left:none;}
+.proc-stage:first-child{border-radius:5px 0 0 5px;}
+.proc-stage:last-child{border-radius:0 5px 5px 0;}
+.proc-stage.ps-done{background:var(--green-dim);color:var(--green);border-color:rgba(46,125,82,0.2);}
+.proc-stage.ps-active{background:var(--accent-dim);color:#C9A052;border-color:rgba(184,149,42,0.3);}
+
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--bg4);border:1px solid var(--border);border-radius:20px;padding:2px 8px;font-size:10px;color:var(--text2);}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-state .es-icon{font-size:28px;margin-bottom:10px;}
+.empty-state p{font-size:12.5px;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="tela-login" style="display:flex;position:fixed;inset:0;background:#0B2E45;z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#0D3D5C;border:1px solid rgba(201,160,82,0.25);border-radius:14px;padding:40px;width:360px;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="font-size:10px;font-family:'DM Mono',monospace;letter-spacing:0.12em;color:#6A8EA3;text-transform:uppercase;">Sistema</div>
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:700;margin-top:4px;">Permits<span style="color:#C9A052">Hub</span></div>
+      <div style="font-size:12px;color:#6A8EA3;margin-top:4px;">Health Permits · Gestão de licenciamento</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="fg"><label>E-mail</label><input id="login-email" type="email" placeholder="seu@healthpermits.com.br"/></div>
+      <div class="fg"><label>Senha</label><input id="login-senha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerLogin()"/></div>
+    </div>
+    <div id="login-erro" class="hidden" style="background:rgba(224,92,92,0.15);border:1px solid rgba(224,92,92,0.3);border-radius:5px;padding:8px 12px;font-size:12px;color:#C0392B;margin-top:10px;"></div>
+    <button id="login-btn" onclick="fazerLogin()" class="btn btn-accent" style="width:100%;justify-content:center;margin-top:16px;padding:11px;">Entrar</button>
+    <div style="text-align:center;margin-top:14px;font-size:11px;color:#A89E7E;">Acesso restrito · Health Permits</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;width:100%;height:100vh;">
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="wordmark">Permits<span>Hub</span></div>
+    <div class="role-pill" id="role-pill">⬡ HP ADMIN</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Principal</div>
+    <button class="sb-item active" onclick="nav('dashboard',this)"><span class="si-icon">▦</span> Dashboard</button>
+    <button class="sb-item" onclick="nav('alertas',this)"><span class="si-icon">◉</span> Alertas <span class="si-badge hidden" id="sb-alertas-badge">0</span></button>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Gestão</div>
+    <button class="sb-item" onclick="nav('clientes',this)"><span class="si-icon">⊞</span> Clientes <span class="si-count" id="sb-clientes-count"></span></button>
+    <button class="sb-item" onclick="nav('licencas',this)"><span class="si-icon">☰</span> Licenças <span class="si-count" id="sb-licencas-count"></span></button>
+    <button class="sb-item" onclick="nav('processos',this)"><span class="si-icon">◈</span> Processos <span class="si-count" id="sb-processos-count"></span></button>
+    <button class="sb-item" onclick="nav('documentos',this)"><span class="si-icon">📄</span> Documentos</button>
+  </div>
+  <div class="sb-section" id="nav-admin">
+    <div class="sb-label">Administração</div>
+    <button class="sb-item" onclick="nav('fluxos',this)"><span class="si-icon">⇌</span> Fluxos</button>
+    <button class="sb-item" onclick="nav('equipe',this)"><span class="si-icon">👤</span> Equipe</button>
+    <button class="sb-item" onclick="nav('portal',this)"><span class="si-icon">◎</span> Portal cliente</button>
+  </div>
+  <div class="sb-bottom">
+    <button class="role-btn" onclick="fazerLogout()"><span>→</span><span>Sair</span></button>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div><span class="topbar-title" id="topbar-title">Dashboard</span><span style="font-size:12px;color:var(--text3);margin-left:6px" id="topbar-sub"></span></div>
+    <div class="topbar-right">
+      <div style="font-size:11px;color:#A89E7E;font-family:'DM Mono',monospace;display:flex;align-items:center;gap:6px;">
+        <span style="width:6px;height:6px;border-radius:50%;background:#2E7D52;display:inline-block;"></span>
+        <span id="save-text">Conectando...</span>
+      </div>
+      <div style="width:1px;height:18px;background:var(--border)"></div>
+      <div style="font-size:11px;color:#A89E7E;font-family:'DM Mono',monospace;" id="topbar-role">HP Admin</div>
+      <div class="avatar" id="topbar-avatar">HP</div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div><h2>Dashboard</h2><p id="dash-sub">Visão global da operação — Health Permits</p></div>
+        <button class="btn btn-accent" onclick="openModal('modal-nova-licenca')">+ Nova licença</button>
+      </div>
+      <div class="metrics">
+        <div class="metric dark"><div class="metric-val accent" id="dm-ativas">—</div><div class="metric-lbl">Licenças ativas</div><div class="metric-sub">total cadastradas</div></div>
+        <div class="metric" onclick="nav('processos')"><div class="metric-val" id="dm-processos">—</div><div class="metric-lbl">Processos abertos</div><div class="metric-sub">clique para ver</div></div>
+        <div class="metric" onclick="nav('alertas')"><div class="metric-val amber" id="dm-avencer">—</div><div class="metric-lbl">A vencer (30 dias)</div><div class="metric-sub">requerem atenção</div></div>
+        <div class="metric" onclick="nav('alertas')"><div class="metric-val red" id="dm-vencidas">—</div><div class="metric-lbl">Vencidas</div><div class="metric-sub">ação imediata</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-title">Status das licenças</div>
+          <div id="dash-status-chart"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div class="card-title" style="margin-bottom:0">Alertas críticos</div>
+            <button class="btn btn-ghost btn-sm" onclick="nav('alertas')">Ver todos</button>
+          </div>
+          <div id="dash-alertas"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-title" style="margin-bottom:0">Processos ativos</div>
+          <button class="btn btn-ghost btn-sm" onclick="nav('processos')">Ver todos →</button>
+        </div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Cliente</th><th>Licença</th><th>Etapa</th><th>Responsável</th><th>SLA</th><th>Status</th></tr></thead>
+          <tbody id="dash-proc-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTAS -->
+    <div class="page" id="page-alertas">
+      <div class="page-header"><div><h2>Central de Alertas</h2><p>Controle automático de vencimentos e SLA</p></div></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-val red" id="al-vencidas">—</div><div class="metric-lbl">Vencidas</div><div class="metric-sub">alerta crítico · adm</div></div>
+        <div class="metric"><div class="metric-val amber" id="al-7d">—</div><div class="metric-lbl">Vencem em 7 dias</div><div class="metric-sub">urgência · adm</div></div>
+        <div class="metric"><div class="metric-val amber" id="al-30d">—</div><div class="metric-lbl">Vencem em 30 dias</div><div class="metric-sub">iniciar renovação</div></div>
+        <div class="metric"><div class="metric-val" id="al-90d">—</div><div class="metric-lbl">Vencem em 90 dias</div><div class="metric-sub">alerta preventivo</div></div>
+      </div>
+      <div class="card"><div class="card-title">Todos os alertas</div><div id="alertas-lista"></div></div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="page" id="page-clientes">
+      <div class="page-header">
+        <div><h2>Clientes</h2><p>Carteira de clientes Health Permits</p></div>
+        <button class="btn btn-accent" onclick="openModal('modal-novo-cliente')">+ Novo cliente</button>
+      </div>
+      <div id="clientes-lista"></div>
+    </div>
+
+    <!-- LICENÇAS -->
+    <div class="page" id="page-licencas">
+      <div class="page-header">
+        <div><h2>Licenças</h2><p>Base completa de licenças por cliente</p></div>
+        <button class="btn btn-accent" onclick="openModal('modal-nova-licenca')">+ Nova licença</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <select id="lic-fc" onchange="renderLicencas()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todos os clientes</option></select>
+        <select id="lic-ft" onchange="renderLicencas()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todos os tipos</option><option>Vigilância Sanitária</option><option>ANVISA</option><option>CNES</option><option>CRO</option><option>Alvará</option></select>
+        <select id="lic-fs" onchange="renderLicencas()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todos os status</option><option value="vencida">Vencida</option><option value="urgente">Urgente</option><option value="atencao">Atenção</option><option value="regular">Regular</option></select>
+      </div>
+      <div class="card"><div class="tbl-wrap">
+        <table><thead><tr><th>Tipo</th><th>Cliente</th><th>Nº Licença</th><th>Emissão</th><th>Vencimento</th><th>Dias</th><th>Responsável</th><th>Status</th></tr></thead>
+        <tbody id="licencas-tbody"></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- PROCESSOS -->
+    <div class="page" id="page-processos">
+      <div id="proc-list-view">
+        <div class="page-header">
+          <div><h2>Processos</h2><p>Fluxos de licenciamento em andamento</p></div>
+          <button class="btn btn-accent" onclick="openModal('modal-novo-processo')">+ Novo processo</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <select id="proc-fs" onchange="renderProcessos()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todos os status</option><option value="andamento">Em andamento</option><option value="atrasado">Atrasado</option><option value="aguardando">Aguardando cliente</option><option value="concluido">Concluído</option></select>
+          <select id="proc-fr" onchange="renderProcessos()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todos os responsáveis</option></select>
+        </div>
+        <div id="processos-lista"></div>
+      </div>
+      <div id="proc-detail-view" class="hidden">
+        <div style="margin-bottom:16px;display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="fecharDetalhe()">← Voltar</button>
+          <span style="font-size:12px;color:var(--text3)" id="pd-bread"></span>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:600" id="pd-titulo"></div>
+              <div style="font-size:11px;color:var(--text3);margin-top:3px" id="pd-sub"></div>
+            </div>
+            <span class="badge" id="pd-badge"></span>
+          </div>
+          <div class="proc-flow" id="pd-flow"></div>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="ptab('visao',this)">Visão geral</button>
+          <button class="tab-btn" onclick="ptab('checklist',this)">Checklist</button>
+          <button class="tab-btn" onclick="ptab('docs',this)">Documentos</button>
+          <button class="tab-btn" onclick="ptab('chat',this)">Chat interno</button>
+          <button class="tab-btn" onclick="ptab('hist',this)">Histórico</button>
+        </div>
+        <div id="ptab-visao">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;" id="pd-info"></div>
+          <div class="card-title" style="margin-bottom:10px">Linha do tempo</div>
+          <div class="tl" id="pd-timeline"></div>
+          <div class="form-actions" style="border-top:1px solid var(--border);margin-top:14px;padding-top:14px;">
+            <button class="btn btn-accent btn-sm" onclick="abrirAvancar()">Avançar etapa →</button>
+            <button class="btn btn-ghost btn-sm" onclick="openModal('modal-upd-status')">Atualizar status</button>
+          </div>
+        </div>
+        <div id="ptab-checklist" class="hidden">
+          <div id="pd-checklist"></div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="addItemChecklist()">+ Item</button>
+        </div>
+        <div id="ptab-docs" class="hidden">
+          <div id="pd-docs"></div>
+          <div class="doc-zone" onclick="document.getElementById('pd-file-in').click()">
+            <div style="font-size:22px">📎</div><p id="doc-zone-txt">Arraste ou clique para enviar documento</p>
+            <p style="font-size:10px;margin-top:2px">PDF, JPG, PNG, DOCX — máx. 20MB</p>
+          </div>
+          <input type="file" id="pd-file-in" class="hidden" multiple accept=".pdf,.jpg,.png,.docx" onchange="uploadDoc(this.files)"/>
+        </div>
+        <div id="ptab-chat" class="hidden">
+          <div class="chat-wrap" id="pd-chat"></div>
+          <div class="chat-input-wrap">
+            <input id="pd-chat-in" type="text" placeholder="Mensagem interna (não visível ao cliente)..." onkeydown="if(event.key==='Enter')enviarMsg()"/>
+            <button class="btn btn-accent btn-sm" onclick="enviarMsg()">Enviar</button>
+          </div>
+        </div>
+        <div id="ptab-hist" class="hidden"><div id="pd-hist"></div></div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div class="page" id="page-documentos">
+      <div class="page-header"><div><h2>Documentos</h2><p>Centralização total — elimina dependência do WhatsApp</p></div></div>
+      <div class="card"><div class="tbl-wrap">
+        <table><thead><tr><th>Arquivo</th><th>Cliente / Licença</th><th>Etapa</th><th>Enviado por</th><th>Data</th><th>Tipo</th></tr></thead>
+        <tbody id="docs-tbody"></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- FLUXOS -->
+    <div class="page" id="page-fluxos">
+      <div class="page-header">
+        <div><h2>Fluxos</h2><p>Crie e edite fluxos padronizados por tipo de licença</p></div>
+        <button class="btn btn-accent" onclick="openModal('modal-novo-fluxo')">+ Novo fluxo</button>
+      </div>
+      <div style="display:grid;grid-template-columns:220px 1fr;gap:14px;">
+        <div>
+          <div class="card" style="margin-bottom:10px"><div class="card-title">Fluxos ativos</div><div id="fluxos-lateral" style="display:flex;flex-direction:column;gap:4px;"></div></div>
+          <div class="card" style="margin-bottom:0"><div class="card-title">Resumo</div><div id="fluxo-resumo" style="display:flex;flex-direction:column;gap:6px;"></div></div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;" id="fluxo-titulo">—</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:2px" id="fluxo-meta"></div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="openModal('modal-nova-etapa')">+ Etapa</button>
+            </div>
+            <div class="flow-canvas" id="flow-canvas"></div>
+          </div>
+          <div class="card" id="stage-detail" style="display:none">
+            <div class="card-title">Etapa — <span id="sd-name" style="color:#C9A052">—</span></div>
+            <div class="form-grid">
+              <div class="fg"><label>Nome</label><input id="sd-input-name"/></div>
+              <div class="fg"><label>SLA (dias úteis)</label><input id="sd-input-sla" type="number"/></div>
+              <div class="fg full"><label>Descrição</label><textarea id="sd-input-desc"></textarea></div>
+            </div>
+            <div style="margin-top:14px;">
+              <div style="font-size:11px;color:var(--text2);font-weight:500;margin-bottom:8px;">Checklist desta etapa</div>
+              <div class="checklist" id="sd-checklist"></div>
+              <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="addItemFluxo()">+ Item</button>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-accent btn-sm" onclick="salvarEtapa()">Salvar etapa</button>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('stage-detail').style.display='none'">Fechar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EQUIPE -->
+    <div class="page" id="page-equipe">
+      <div class="page-header">
+        <div><h2>Equipe</h2><p>Consultores e distribuição de carga de trabalho</p></div>
+        <button class="btn btn-accent" onclick="openModal('modal-novo-membro')">+ Novo membro</button>
+      </div>
+      <div id="equipe-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;"></div>
+    </div>
+
+    <!-- PORTAL CLIENTE -->
+    <div class="page" id="page-portal">
+      <div class="page-header"><div><h2>Portal do Cliente</h2><p>Visualização como o cliente enxerga o sistema</p></div></div>
+      <div class="alert-banner">⚠ Modo visualização cliente — notas internas e chat da equipe estão ocultos.</div>
+      <div class="metrics">
+        <div class="metric dark"><div class="metric-val accent">5</div><div class="metric-lbl">Licenças ativas</div></div>
+        <div class="metric"><div class="metric-val amber">1</div><div class="metric-lbl">Pendências</div><div class="metric-sub">documentos aguardados</div></div>
+        <div class="metric"><div class="metric-val">3</div><div class="metric-lbl">Processos</div><div class="metric-sub">em andamento</div></div>
+        <div class="metric"><div class="metric-val green">2</div><div class="metric-lbl">Concluídos</div><div class="metric-sub">este ano</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Minhas licenças</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Tipo</th><th>Nº Licença</th><th>Vencimento</th><th>Status</th><th>Processo</th></tr></thead>
+          <tbody>
+            <tr><td>Vigilância Sanitária</td><td style="font-family:'DM Mono',monospace;font-size:11px">VS-2021-4451</td><td style="color:var(--red);font-weight:500">24/04/2026</td><td><span class="badge b-red">Vencida</span></td><td><span class="badge b-accent">Renovação iniciada</span></td></tr>
+            <tr><td>ANVISA</td><td style="font-family:'DM Mono',monospace;font-size:11px">AN-2023-7720</td><td>10/08/2026</td><td><span class="badge b-green">Regular</span></td><td><span class="badge b-gray">—</span></td></tr>
+            <tr><td>CNES</td><td style="font-family:'DM Mono',monospace;font-size:11px">CN-2022-1190</td><td style="color:var(--amber);font-weight:500">20/05/2026</td><td><span class="badge b-amber">Atenção</span></td><td><span class="badge b-accent">Em andamento</span></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mensagens</div>
+        <div class="chat-wrap" style="max-height:180px">
+          <div class="chat-msg"><div class="chat-avatar" style="background:var(--accent-dim);color:#C9A052;border-color:rgba(184,149,42,0.3)">HP</div><div class="chat-bubble"><p>Olá! Sua licença de Vigilância Sanitária vence em breve. Já iniciamos o processo de renovação. Precisamos do Laudo de Vistoria atualizado.</p><div class="chat-meta">Health Permits · 28/04 10:30</div></div></div>
+          <div class="chat-msg mine"><div class="chat-avatar">CL</div><div class="chat-bubble"><p>Obrigado pelo aviso. Estamos providenciando o laudo com o responsável técnico.</p><div class="chat-meta">Cliente · 28/04 14:15</div></div></div>
+        </div>
+        <div class="chat-input-wrap"><input type="text" placeholder="Enviar mensagem para a Health Permits..."/><button class="btn btn-accent btn-sm">Enviar</button></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modal-novo-cliente">
+  <div class="modal">
+    <div class="modal-header"><h3>Novo cliente</h3><button class="modal-close" onclick="closeModal('modal-novo-cliente')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg full"><label>Razão social *</label><input id="nc-nome" placeholder="Nome da empresa"/></div>
+      <div class="fg"><label>CNPJ *</label><input id="nc-cnpj" placeholder="00.000.000/0001-00"/></div>
+      <div class="fg"><label>Segmento</label><select id="nc-seg"><option>Clínica / Consultório</option><option>Laboratório</option><option>Hospital</option><option>Farmácia</option><option>Importadora</option><option>Outro</option></select></div>
+      <div class="fg"><label>Cidade</label><input id="nc-cidade" placeholder="São Paulo"/></div>
+      <div class="fg"><label>UF</label><select id="nc-uf"><option>SP</option><option>RJ</option><option>MG</option><option>RS</option><option>PR</option><option>SC</option><option>BA</option><option>GO</option><option>DF</option></select></div>
+      <div class="fg"><label>E-mail *</label><input id="nc-email" type="email" placeholder="contato@empresa.com"/></div>
+      <div class="fg"><label>Telefone</label><input id="nc-tel" placeholder="(11) 99999-9999"/></div>
+      <div class="fg"><label>Responsável HP</label><select id="nc-resp"><option value="">Selecione...</option></select></div>
+      <div class="fg full"><label>Observações</label><textarea id="nc-obs" placeholder="Informações relevantes..."></textarea></div>
+    </div>
+    <div id="nc-alert" class="hidden alert-banner red" style="margin-top:8px"></div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="salvarCliente()">Cadastrar cliente</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-novo-cliente')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-nova-licenca">
+  <div class="modal">
+    <div class="modal-header"><h3>Nova licença</h3><button class="modal-close" onclick="closeModal('modal-nova-licenca')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg"><label>Cliente *</label><select id="nl-cliente"><option value="">Selecione...</option></select></div>
+      <div class="fg"><label>Tipo de licença *</label><select id="nl-tipo"><option>Vigilância Sanitária</option><option>ANVISA</option><option>CNES</option><option>CRO</option><option>CBHPM</option><option>Alvará de Funcionamento</option><option>Licença Ambiental</option></select></div>
+      <div class="fg"><label>Nº da licença</label><input id="nl-numero" placeholder="VS-2024-0001"/></div>
+      <div class="fg"><label>Órgão emissor</label><input id="nl-orgao" placeholder="VISA Municipal SP"/></div>
+      <div class="fg"><label>Data de emissão</label><input id="nl-emissao" type="date"/></div>
+      <div class="fg"><label>Data de vencimento *</label><input id="nl-vencimento" type="date"/></div>
+      <div class="fg"><label>Responsável HP</label><select id="nl-resp"><option value="">Selecione...</option></select></div>
+      <div class="fg"><label>Alertas automáticos</label><select id="nl-alertas"><option value="sim">Sim — 90, 30, 7 dias</option><option value="nao">Não</option></select></div>
+      <div class="fg full"><label>Observações</label><textarea id="nl-obs" placeholder="Detalhes relevantes..."></textarea></div>
+    </div>
+    <div id="nl-alert" class="hidden alert-banner red" style="margin-top:8px"></div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="salvarLicenca()">Cadastrar licença</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-nova-licenca')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-novo-processo">
+  <div class="modal">
+    <div class="modal-header"><h3>Novo processo</h3><button class="modal-close" onclick="closeModal('modal-novo-processo')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg"><label>Cliente *</label><select id="np-cliente" onchange="carregarLicencasModal()"><option value="">Selecione...</option></select></div>
+      <div class="fg"><label>Licença *</label><select id="np-licenca"><option value="">Selecione o cliente primeiro</option></select></div>
+      <div class="fg"><label>Tipo de processo</label><select id="np-tipo"><option>Renovação</option><option>Novo licenciamento</option><option>Adequação técnica</option><option>Regularização</option></select></div>
+      <div class="fg"><label>Fluxo *</label><select id="np-fluxo"><option value="">Carregando...</option></select></div>
+      <div class="fg"><label>Responsável HP</label><select id="np-resp"><option value="">Selecione...</option></select></div>
+      <div class="fg"><label>Prazo estimado</label><input id="np-prazo" type="date"/></div>
+      <div class="fg full"><label>Observações</label><textarea id="np-obs" placeholder="Informações relevantes para o processo..."></textarea></div>
+    </div>
+    <div id="np-alert" class="hidden alert-banner red" style="margin-top:8px"></div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="salvarProcesso()">Criar processo</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-novo-processo')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-avancar">
+  <div class="modal" style="width:480px">
+    <div class="modal-header">
+      <div><h3>Avançar etapa</h3><div style="font-size:12px;color:var(--text3);margin-top:2px" id="avancar-info">—</div></div>
+      <button class="modal-close" onclick="closeModal('modal-avancar')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="fg full"><label>Observação / Nº protocolo</label><textarea id="avancar-obs" placeholder="Ex: Protocolo VISA nº 2025/00123" style="min-height:80px"></textarea></div>
+      <div class="fg full"><label>Responsável</label><input id="avancar-resp" placeholder="Ex: Ana Lima"/></div>
+    </div>
+    <div class="info-box" style="margin-top:10px">📋 A observação ficará registrada no histórico do processo.</div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="confirmarAvancar()">Avançar etapa →</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-avancar')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-upd-status">
+  <div class="modal" style="width:440px">
+    <div class="modal-header"><h3>Atualizar status</h3><button class="modal-close" onclick="closeModal('modal-upd-status')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg"><label>Status</label><select id="upd-status"><option value="andamento">Em andamento</option><option value="aguardando">Aguardando cliente</option><option value="atrasado">Atrasado</option><option value="concluido">Concluído</option></select></div>
+      <div class="fg full"><label>Observação</label><textarea id="upd-obs" placeholder="Ex: Aguardando retorno da VISA..." style="min-height:70px"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="salvarStatus()">Salvar</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-upd-status')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-novo-fluxo">
+  <div class="modal" style="width:440px">
+    <div class="modal-header"><h3>Novo fluxo</h3><button class="modal-close" onclick="closeModal('modal-novo-fluxo')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg full"><label>Nome do fluxo *</label><input id="nf-nome" placeholder="Ex: Vigilância Sanitária — Renovação"/></div>
+      <div class="fg full"><label>Descrição</label><textarea id="nf-desc" placeholder="Para que tipo de licença/processo se aplica?"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="salvarNovoFluxo()">Criar fluxo</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-novo-fluxo')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-nova-etapa">
+  <div class="modal" style="width:440px">
+    <div class="modal-header"><h3>Nova etapa</h3><button class="modal-close" onclick="closeModal('modal-nova-etapa')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg full"><label>Nome da etapa *</label><input id="ne-nome" placeholder="Ex: Checklist documental"/></div>
+      <div class="fg"><label>SLA (dias úteis)</label><input id="ne-sla" type="number" placeholder="5"/></div>
+      <div class="fg full"><label>Descrição</label><textarea id="ne-desc" placeholder="O que deve ser feito nesta etapa?"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="adicionarEtapa()">Adicionar etapa</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-nova-etapa')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-novo-membro">
+  <div class="modal" style="width:440px">
+    <div class="modal-header"><h3>Novo membro</h3><button class="modal-close" onclick="closeModal('modal-novo-membro')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg full"><label>Nome completo *</label><input id="nm-nome" placeholder="Ex: Ana Lima"/></div>
+      <div class="fg"><label>Cargo</label><input id="nm-cargo" placeholder="Ex: Consultora Sênior"/></div>
+      <div class="fg"><label>E-mail</label><input id="nm-email" type="email" placeholder="ana@healthpermits.com"/></div>
+    </div>
+    <div class="info-box" style="margin-top:10px">ℹ️ O acesso ao sistema para este membro deve ser criado manualmente no Firebase Authentication.</div>
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="salvarMembro()">Adicionar</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-novo-membro')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FIREBASE SDK (compat) ═══ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script>
+// Console Firebase > Configurações do projeto > Seus apps > app Web > firebaseConfig
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBlHXyLiTZ9HkUEocUA5RCVp8i__ec10A0",
+  authDomain: "permits-hub-d0333.firebaseapp.com",
+  projectId: "permits-hub-d0333",
+  storageBucket: "permits-hub-d0333.firebasestorage.app",
+  messagingSenderId: "339324392667",
+  appId: "1:339324392667:web:f6e8046f8da3cb0e1028fe"
+};
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+
+// ═══ ESTADO ═══
+let APP = { clientes:[], licencas:[], processos:[], fluxos:{}, equipe:[], docs:[] };
+let user = null;
+let procAtual = null;
+let fluxoAtual = 'vigsan';
+let etapaIdx = 0;
+let unsubList = [];
+
+// ═══ AUTH ═══
+function fazerLogin(){
+  const e=document.getElementById('login-email').value.trim();
+  const s=document.getElementById('login-senha').value;
+  const er=document.getElementById('login-erro');
+  const btn=document.getElementById('login-btn');
+  er.classList.add('hidden');
+  btn.disabled=true; btn.textContent='Entrando...';
+  auth.signInWithEmailAndPassword(e,s).catch(err=>{
+    er.textContent=mensagemErroAuth(err.code);
+    er.classList.remove('hidden');
+  }).finally(()=>{ btn.disabled=false; btn.textContent='Entrar'; });
+}
+
+function fazerLogout(){
+  auth.signOut();
+}
+
+function mensagemErroAuth(codigo){
+  switch(codigo){
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'E-mail ou senha incorretos.';
+    case 'auth/invalid-email':
+      return 'E-mail inválido.';
+    case 'auth/too-many-requests':
+      return 'Muitas tentativas. Tente novamente em instantes.';
+    default:
+      return 'Não foi possível entrar. Tente novamente.';
+  }
+}
+
+function iniciais(nome){
+  return (nome||'').split(' ').filter(Boolean).slice(0,2).map(p=>p[0].toUpperCase()).join('')||'HP';
+}
+
+auth.onAuthStateChanged(async (u)=>{
+  if(u){
+    let perfil={ nome:u.email, role:'admin', ini:iniciais(u.email) };
+    try{
+      const snap=await db.collection('usuarios').doc(u.uid).get();
+      if(snap.exists) perfil=Object.assign(perfil,snap.data());
+    }catch(e){}
+    user={ uid:u.uid, email:u.email, nome:perfil.nome, role:perfil.role, ini:perfil.ini };
+    document.getElementById('tela-login').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('role-pill').textContent='⬡ '+user.nome.toUpperCase();
+    document.getElementById('topbar-role').textContent=user.nome;
+    document.getElementById('topbar-avatar').textContent=user.ini;
+    document.getElementById('nav-admin').style.display=user.role==='admin'?'':'none';
+    iniciarListeners();
+  } else {
+    unsubList.forEach(fn=>fn()); unsubList=[];
+    APP={ clientes:[], licencas:[], processos:[], fluxos:{}, equipe:[], docs:[] };
+    user=null; procAtual=null;
+    document.getElementById('app').style.display='none';
+    document.getElementById('tela-login').style.display='flex';
+    document.getElementById('login-email').value='';
+    document.getElementById('login-senha').value='';
+  }
+});
+
+// ═══ FIRESTORE — LISTENERS EM TEMPO REAL ═══
+function marcarSalvo(){
+  const t=new Date();
+  const el=document.getElementById('save-text');
+  if(el) el.textContent='Sincronizado · '+t.getHours().toString().padStart(2,'0')+':'+t.getMinutes().toString().padStart(2,'0');
+}
+
+function rerenderPaginaAtual(){
+  const ativo=document.querySelector('.page.active');
+  if(!ativo) return;
+  const id=ativo.id.replace('page-','');
+  if(id==='dashboard') renderDash();
+  else if(id==='alertas') renderAlertas();
+  else if(id==='clientes') renderClientes();
+  else if(id==='licencas') renderLicencas();
+  else if(id==='processos'){ renderProcessos(); if(procAtual) renderDetalhe(); }
+  else if(id==='documentos') renderDocs();
+  else if(id==='fluxos') renderFluxos();
+  else if(id==='equipe') renderEquipe();
+  populateSelects();
+}
+
+function iniciarListeners(){
+  unsubList.push(db.collection('clientes').onSnapshot(snap=>{
+    APP.clientes=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    marcarSalvo(); rerenderPaginaAtual();
+  }));
+  unsubList.push(db.collection('licencas').onSnapshot(snap=>{
+    APP.licencas=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    marcarSalvo(); rerenderPaginaAtual();
+  }));
+  unsubList.push(db.collection('processos').onSnapshot(snap=>{
+    APP.processos=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    if(procAtual){ const atual=APP.processos.find(p=>p.id===procAtual.id); if(atual) procAtual=atual; }
+    marcarSalvo(); rerenderPaginaAtual();
+  }));
+  unsubList.push(db.collection('fluxos').onSnapshot(snap=>{
+    const novo={};
+    snap.docs.forEach(d=>{ novo[d.id]=d.data(); });
+    APP.fluxos=novo;
+    marcarSalvo(); rerenderPaginaAtual();
+  }));
+  unsubList.push(db.collection('equipe').onSnapshot(snap=>{
+    APP.equipe=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    marcarSalvo(); rerenderPaginaAtual();
+  }));
+  unsubList.push(db.collection('documentos').onSnapshot(snap=>{
+    APP.docs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    marcarSalvo(); rerenderPaginaAtual();
+  }));
+}
+
+// ═══ NAV ═══
+const TITLES={dashboard:'Dashboard',alertas:'Alertas',clientes:'Clientes',licencas:'Licenças',processos:'Processos',documentos:'Documentos',fluxos:'Fluxos',equipe:'Equipe',portal:'Portal do Cliente'};
+function nav(pg,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  const p=document.getElementById('page-'+pg);
+  if(p) p.classList.add('active');
+  document.getElementById('topbar-title').textContent=TITLES[pg]||pg;
+  document.getElementById('topbar-sub').textContent='';
+  if(el) el.classList.add('active');
+  else document.querySelectorAll('.sb-item').forEach(b=>{if((b.getAttribute('onclick')||'').includes("'"+pg+"'"))b.classList.add('active');});
+  if(pg==='dashboard') renderDash();
+  else if(pg==='alertas') renderAlertas();
+  else if(pg==='clientes') renderClientes();
+  else if(pg==='licencas') renderLicencas();
+  else if(pg==='processos') renderProcessos();
+  else if(pg==='documentos') renderDocs();
+  else if(pg==='fluxos') renderFluxos();
+  else if(pg==='equipe') renderEquipe();
+  populateSelects();
+}
+
+// ═══ UTILS ═══
+function dias(dateStr){
+  if(!dateStr) return 9999;
+  const h=new Date();h.setHours(0,0,0,0);
+  return Math.round((new Date(dateStr+'T00:00:00')-h)/86400000);
+}
+function stsLic(d){ return d<0?'vencida':d<=7?'urgente':d<=30?'atencao':'regular'; }
+function bdgLic(d){
+  const m={vencida:['b-red','Vencida'],urgente:['b-amber','Urgente'],atencao:['b-amber','Atenção'],regular:['b-green','Regular']};
+  const s=stsLic(d);return`<span class="badge ${m[s][0]}">${m[s][1]}</span>`;
+}
+function bdgProc(s){
+  const m={andamento:['b-blue','Em andamento'],atrasado:['b-red','Atrasado'],aguardando:['b-amber','Aguardando cliente'],concluido:['b-green','Concluído']};
+  const v=m[s]||['b-gray',s];return`<span class="badge ${v[0]}">${v[1]}</span>`;
+}
+function nomeCli(id){return(APP.clientes.find(c=>c.id===id)||{nome:'—'}).nome;}
+function nomeLic(id){const l=APP.licencas.find(l=>l.id===id);return l?l.tipo+' · '+l.num:'—';}
+function fmtDate(d){if(!d)return'—';const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y;}
+function getFluxo(k){return APP.fluxos[k];}
+
+// ═══ DASHBOARD ═══
+function renderDash(){
+  const lics=APP.licencas;
+  const procs=APP.processos.filter(p=>p.status!=='concluido');
+  document.getElementById('dm-ativas').textContent=lics.length;
+  document.getElementById('dm-processos').textContent=procs.length;
+  document.getElementById('dm-avencer').textContent=lics.filter(l=>{const d=dias(l.venc);return d>=0&&d<=30;}).length;
+  document.getElementById('dm-vencidas').textContent=lics.filter(l=>dias(l.venc)<0).length;
+
+  const ct={regular:0,atencao:0,urgente:0,vencida:0};
+  lics.forEach(l=>{ct[stsLic(dias(l.venc))]++;});
+  const tot=lics.length||1;
+  const labels={regular:'Regular',atencao:'Atenção (30d)',urgente:'Urgente (7d)',vencida:'Vencida'};
+  const cores={regular:'var(--green)',atencao:'var(--amber)',urgente:'#C87400',vencida:'var(--red)'};
+  document.getElementById('dash-status-chart').innerHTML=['regular','atencao','urgente','vencida'].map(s=>`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>${labels[s]}</span><span style="font-weight:500;color:${cores[s]}">${ct[s]}</span></div>
+      <div style="background:var(--bg4);border-radius:2px;height:5px;overflow:hidden"><div style="width:${Math.round(ct[s]/tot*100)}%;height:100%;background:${cores[s]};border-radius:2px;transition:width .5s"></div></div>
+    </div>`).join('');
+
+  const alertas=lics.filter(l=>dias(l.venc)<30).sort((a,b)=>new Date(a.venc)-new Date(b.venc)).slice(0,4);
+  document.getElementById('dash-alertas').innerHTML=alertas.length?alertas.map(l=>{
+    const d=dias(l.venc);
+    return`<div class="alerta-card">
+      <div class="alerta-icon" style="background:var(--${d<0?'red':'amber'}-dim)">${d<0?'⚠':'◷'}</div>
+      <div style="flex:1"><div style="font-size:12.5px;font-weight:500">${nomeCli(l.cid)} — ${l.tipo}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">${d<0?`Vencida há ${Math.abs(d)}d`:`Vence em ${d}d`}</div></div>
+      ${bdgLic(d)}
+    </div>`;
+  }).join(''):'<div class="empty-state" style="padding:16px 0"><p>Nenhum alerta crítico 🎉</p></div>';
+
+  document.getElementById('dash-proc-tbody').innerHTML=procs.slice(0,6).map(p=>{
+    const f=getFluxo(p.fluxo);
+    const etapa=f?(f.etapas[p.etapa]||{}).nome:'—';
+    const d=dias(p.prazo);
+    const sc=d<0?'sla-over':d<=3?'sla-warn':'sla-ok';
+    return`<tr onclick="abrirProcesso('${p.id}')">
+      <td class="td-main"><strong>${nomeCli(p.cid)}</strong></td>
+      <td style="font-size:12px;color:var(--text2)">${(APP.licencas.find(l=>l.id===p.lid)||{}).tipo||'—'}</td>
+      <td style="font-size:12px;color:var(--text2)">${etapa}</td>
+      <td>${p.resp||'—'}</td>
+      <td><div class="sla-bar ${sc}" style="width:70px"><div class="sla-fill" style="width:${Math.max(5,Math.min(100,100-d/30*100))}%"></div></div></td>
+      <td>${bdgProc(p.status)}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="6" class="empty-state" style="text-align:center;padding:20px">Nenhum processo ativo</td></tr>';
+
+  const tot2=APP.licencas.filter(l=>dias(l.venc)<=30).length;
+  const sb=document.getElementById('sb-alertas-badge');
+  sb.textContent=tot2; sb.classList.toggle('hidden',tot2===0);
+}
+
+// ═══ ALERTAS ═══
+function renderAlertas(){
+  const lics=APP.licencas;
+  const v=lics.filter(l=>dias(l.venc)<0);
+  const s7=lics.filter(l=>{const d=dias(l.venc);return d>=0&&d<=7;});
+  const s30=lics.filter(l=>{const d=dias(l.venc);return d>7&&d<=30;});
+  const s90=lics.filter(l=>{const d=dias(l.venc);return d>30&&d<=90;});
+  document.getElementById('al-vencidas').textContent=v.length;
+  document.getElementById('al-7d').textContent=s7.length;
+  document.getElementById('al-30d').textContent=s30.length;
+  document.getElementById('al-90d').textContent=s90.length;
+  const all=[...v,...s7,...s30,...s90].sort((a,b)=>new Date(a.venc)-new Date(b.venc));
+  document.getElementById('alertas-lista').innerHTML=all.length?all.map(l=>{
+    const d=dias(l.venc);
+    let cor,icon,vis;
+    if(d<0){cor='var(--red-dim)';icon='⚠';vis='Somente adm';}
+    else if(d<=7){cor='var(--amber-dim)';icon='◷';vis='Adm + Cliente';}
+    else if(d<=30){cor='var(--blue-dim)';icon='◉';vis='Adm + Cliente';}
+    else{cor='var(--green-dim)';icon='◈';vis='Adm + Cliente';}
+    return`<div class="alerta-card">
+      <div class="alerta-icon" style="background:${cor}">${icon}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${nomeCli(l.cid)} — ${l.tipo}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">${d<0?`Vencida há ${Math.abs(d)} dia(s)`:`Vence em ${d} dia(s)`} · ${l.resp||'—'} · ${vis}</div>
+      </div>
+      ${bdgLic(d)}
+    </div>`;
+  }).join(''):'<div class="empty-state"><div class="es-icon">🎉</div><p>Nenhum alerta no momento!</p></div>';
+}
+
+// ═══ CLIENTES ═══
+function renderClientes(){
+  document.getElementById('sb-clientes-count').textContent=APP.clientes.length;
+  document.getElementById('clientes-lista').innerHTML=APP.clientes.map(c=>{
+    const lics=APP.licencas.filter(l=>l.cid===c.id);
+    const procs=APP.processos.filter(p=>p.cid===c.id&&p.status!=='concluido');
+    const al=lics.filter(l=>dias(l.venc)<=30).length;
+    const ve=lics.filter(l=>dias(l.venc)<0).length;
+    const st=ve>0?'<span class="badge b-red">Crítico</span>':al>0?'<span class="badge b-amber">Atenção</span>':'<span class="badge b-green">Regular</span>';
+    return`<div class="cliente-card" onclick="filtrarLicCliente('${c.id}')">
+      <div>
+        <strong style="font-size:13px;font-weight:500">${c.nome}</strong>
+        <small style="font-size:11px;color:var(--text3);display:block;margin-top:2px">${c.seg||'—'} · ${c.cidade||'—'}, ${c.uf||'—'} · ${c.email||'—'}</small>
+      </div>
+      <div class="cliente-stats">
+        <div class="conta-stat"><div class="cs-val">${lics.length}</div><div class="cs-lbl">Licenças</div></div>
+        <div class="conta-stat"><div class="cs-val">${procs.length}</div><div class="cs-lbl">Processos</div></div>
+        <div class="conta-stat"><div class="cs-val">${al}</div><div class="cs-lbl">Alertas</div></div>
+        <div>${st}</div>
+      </div>
+    </div>`;
+  }).join('')||'<div class="empty-state"><div class="es-icon">⊞</div><p>Nenhum cliente cadastrado ainda.</p></div>';
+}
+
+function filtrarLicCliente(cid){nav('licencas');document.getElementById('lic-fc').value=cid;renderLicencas();}
+
+// ═══ LICENÇAS ═══
+function renderLicencas(){
+  document.getElementById('sb-licencas-count').textContent=APP.licencas.length;
+  const fc=document.getElementById('lic-fc').value;
+  const ft=document.getElementById('lic-ft').value;
+  const fs=document.getElementById('lic-fs').value;
+  let lics=APP.licencas;
+  if(fc) lics=lics.filter(l=>l.cid===fc);
+  if(ft) lics=lics.filter(l=>l.tipo===ft);
+  if(fs) lics=lics.filter(l=>stsLic(dias(l.venc))===fs);
+  document.getElementById('licencas-tbody').innerHTML=lics.map(l=>{
+    const d=dias(l.venc);
+    const dt=d<0?`<span style="color:var(--red);font-weight:500">${d}d</span>`:`+${d}d`;
+    return`<tr>
+      <td class="td-main"><strong>${l.tipo}</strong></td>
+      <td>${nomeCli(l.cid)}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">${l.num||'—'}</td>
+      <td style="font-size:12px">${fmtDate(l.emissao)}</td>
+      <td style="font-size:12px;font-weight:500;color:${d<0?'var(--red)':d<=30?'var(--amber)':'var(--text)'}">${fmtDate(l.venc)}</td>
+      <td>${dt}</td>
+      <td>${l.resp||'—'}</td>
+      <td>${bdgLic(d)}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3)">Nenhuma licença encontrada.</td></tr>';
+}
+
+// ═══ PROCESSOS ═══
+function renderProcessos(){
+  document.getElementById('sb-processos-count').textContent=APP.processos.filter(p=>p.status!=='concluido').length;
+  const fs=document.getElementById('proc-fs').value;
+  const fr=document.getElementById('proc-fr').value;
+  let procs=APP.processos;
+  if(fs) procs=procs.filter(p=>p.status===fs);
+  if(fr) procs=procs.filter(p=>p.resp===fr);
+  document.getElementById('processos-lista').innerHTML=procs.map(p=>{
+    const f=getFluxo(p.fluxo);
+    const etapas=f?f.etapas:[];
+    const flow=etapas.map((e,i)=>`<div class="proc-stage${i<p.etapa?' ps-done':i===p.etapa?' ps-active':''}">${e.nome}</div>`).join('');
+    return`<div class="proc-card" onclick="abrirProcesso('${p.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600">${nomeCli(p.cid)} — ${(APP.licencas.find(l=>l.id===p.lid)||{}).tipo||'—'}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">#${p.id.slice(0,6)} · ${p.tipo} · Resp: ${p.resp||'—'}</div>
+        </div>
+        ${bdgProc(p.status)}
+      </div>
+      <div class="proc-flow">${flow}</div>
+    </div>`;
+  }).join('')||'<div class="empty-state"><div class="es-icon">◈</div><p>Nenhum processo encontrado.</p></div>';
+}
+
+function abrirProcesso(id){
+  procAtual=APP.processos.find(p=>p.id===id);
+  if(!procAtual) return;
+  nav('processos');
+  document.getElementById('proc-list-view').classList.add('hidden');
+  document.getElementById('proc-detail-view').classList.remove('hidden');
+  renderDetalhe();
+  ptab('visao',document.querySelector('.tab-btn'));
+}
+
+function fecharDetalhe(){
+  procAtual=null;
+  document.getElementById('proc-list-view').classList.remove('hidden');
+  document.getElementById('proc-detail-view').classList.add('hidden');
+  renderProcessos();
+}
+
+function renderDetalhe(){
+  const p=procAtual; if(!p) return;
+  const f=getFluxo(p.fluxo);
+  const etapas=f?f.etapas:[];
+  const ea=etapas[p.etapa]||{};
+  document.getElementById('pd-bread').textContent=nomeCli(p.cid)+' › '+(APP.licencas.find(l=>l.id===p.lid)||{}).tipo;
+  document.getElementById('pd-titulo').textContent=nomeCli(p.cid)+' — '+((APP.licencas.find(l=>l.id===p.lid)||{}).tipo||'—');
+  document.getElementById('pd-sub').textContent='#'+p.id.slice(0,6)+' · '+p.tipo+' · Iniciado via PermitsHub';
+  const b=document.getElementById('pd-badge');
+  const bm={andamento:['b-blue','Em andamento'],atrasado:['b-red','Atrasado'],aguardando:['b-amber','Aguardando cliente'],concluido:['b-green','Concluído']};
+  const bv=bm[p.status]||['b-gray',p.status];
+  b.className='badge '+bv[0]; b.textContent=bv[1];
+  document.getElementById('pd-flow').innerHTML=etapas.map((e,i)=>`<div class="proc-stage${i<p.etapa?' ps-done':i===p.etapa?' ps-active':''}" style="font-size:10px">${e.nome}</div>`).join('');
+  document.getElementById('pd-info').innerHTML=[
+    ['Responsável',p.resp||'—'],['Etapa atual',ea.nome||'—'],['Prazo',fmtDate(p.prazo)]
+  ].map(([k,v])=>`<div style="background:var(--bg3);border-radius:var(--r-sm);padding:10px 12px;border:1px solid var(--border)"><div style="font-size:10px;color:var(--text3);margin-bottom:3px">${k}</div><div style="font-size:13px;font-weight:500">${v}</div></div>`).join('');
+  document.getElementById('pd-timeline').innerHTML=etapas.map((e,i)=>{
+    const cl=i<p.etapa?'tl-done':i===p.etapa?'tl-active':'tl-wait';
+    const ic=i<p.etapa?'✓':i===p.etapa?'→':String(i+1);
+    const mt=i<p.etapa?'Concluída':i===p.etapa?'Em andamento':'Aguardando';
+    return`<div class="tl-step ${cl}"><div class="tl-left"><div class="tl-dot">${ic}</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-name">${e.nome}</div><div class="tl-meta">${mt} · SLA: ${e.sla} dias úteis</div></div></div>`;
+  }).join('');
+  // Checklist
+  const cl2=ea.checklist||[];
+  const est=p.checklist||{};
+  document.getElementById('pd-checklist').innerHTML='<div class="checklist">'+cl2.map((item,i)=>{
+    const done=est[p.etapa+'_'+i];
+    return`<div class="check-item${done?' done':''}" onclick="toggleCk(${i})"><div class="check-box">${done?'✓':''}</div><div class="check-label">${item}</div></div>`;
+  }).join('')+'</div>';
+  // Docs
+  const docs=p.docs||[];
+  document.getElementById('pd-docs').innerHTML=docs.length?docs.map(d=>`<div class="doc-list-item"><div class="doc-name">📎 ${d.url?`<a href="${d.url}" target="_blank" rel="noopener">${d.nome}</a>`:d.nome}</div><div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace">${d.data}</div></div>`).join(''):'<div style="color:var(--text3);font-size:12px;margin-bottom:8px">Nenhum documento ainda.</div>';
+  // Chat
+  renderChat();
+  // Histórico
+  const hist=p.hist||[];
+  document.getElementById('pd-hist').innerHTML=hist.length?`<div class="tl">${hist.map(h=>`<div class="tl-step tl-done"><div class="tl-left"><div class="tl-dot">✓</div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-name">${h.acao}</div><div class="tl-meta">${h.data} · ${h.resp}</div></div></div>`).join('')}</div>`:'<div style="color:var(--text3);font-size:12px">Nenhum histórico registrado ainda.</div>';
+}
+
+function renderChat(){
+  const p=procAtual; if(!p) return;
+  const el=document.getElementById('pd-chat'); if(!el) return;
+  const chat=p.chat||[];
+  el.innerHTML=chat.map(m=>`<div class="chat-msg${m.autor===(user&&user.nome)?' mine':''}">
+    <div class="chat-avatar" ${m.autor===(user&&user.nome)?'style="background:var(--accent-dim);color:#C9A052;border-color:rgba(184,149,42,0.3)"':''}>${m.ini||'HP'}</div>
+    <div class="chat-bubble"><p>${m.texto}</p><div class="chat-meta">${m.autor} · ${m.hora}</div></div>
+  </div>`).join('')||'<div style="color:var(--text3);font-size:12px;text-align:center;padding:16px">Nenhuma mensagem ainda.</div>';
+  el.scrollTop=el.scrollHeight;
+}
+
+function enviarMsg(){
+  const p=procAtual;
+  const inp=document.getElementById('pd-chat-in');
+  const txt=inp.value.trim();
+  if(!p||!txt) return;
+  const now=new Date();
+  const msg={texto:txt,autor:user.nome,ini:user.ini,hora:now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')};
+  db.collection('processos').doc(p.id).update({chat:firebase.firestore.FieldValue.arrayUnion(msg)});
+  inp.value='';
+}
+
+function toggleCk(idx){
+  const p=procAtual; if(!p) return;
+  const key=p.etapa+'_'+idx;
+  const atual=!!(p.checklist&&p.checklist[key]);
+  db.collection('processos').doc(p.id).update({['checklist.'+key]:!atual});
+}
+
+function addItemChecklist(){
+  const nome=prompt('Nome do item:'); if(!nome) return;
+  const p=procAtual; const f=getFluxo(p.fluxo); if(!f) return;
+  const etapas=f.etapas.map((e,i)=> i===p.etapa ? Object.assign({},e,{checklist:[...(e.checklist||[]),nome]}) : e);
+  db.collection('fluxos').doc(p.fluxo).update({etapas});
+}
+
+function uploadDoc(files){
+  const p=procAtual;
+  if(!p||!files.length) return;
+  const zoneTxt=document.getElementById('doc-zone-txt');
+  const original=zoneTxt.textContent;
+  zoneTxt.textContent='Enviando...';
+  const envios=Array.from(files).map(file=>{
+    const path='processos/'+p.id+'/'+Date.now()+'_'+file.name;
+    const ref=storage.ref(path);
+    return ref.put(file).then(()=>ref.getDownloadURL()).then(url=>({
+      nome:file.name, data:new Date().toLocaleDateString('pt-BR'), url
+    }));
+  });
+  Promise.all(envios).then(novos=>{
+    return db.collection('processos').doc(p.id).update({
+      docs:firebase.firestore.FieldValue.arrayUnion(...novos)
+    });
+  }).catch(err=>{
+    alert('Falha ao enviar documento: '+err.message);
+  }).finally(()=>{
+    zoneTxt.textContent=original;
+    document.getElementById('pd-file-in').value='';
+  });
+}
+
+function abrirAvancar(){
+  const p=procAtual; if(!p) return;
+  const f=getFluxo(p.fluxo); if(!f) return;
+  const ea=f.etapas[p.etapa]||{};
+  const pr=f.etapas[p.etapa+1];
+  document.getElementById('avancar-info').textContent=(ea.nome||'—')+' → '+(pr?pr.nome:'Conclusão');
+  document.getElementById('avancar-resp').value=p.resp||'';
+  openModal('modal-avancar');
+}
+
+function confirmarAvancar(){
+  const p=procAtual; if(!p) return;
+  const f=getFluxo(p.fluxo); if(!f) return;
+  const obs=document.getElementById('avancar-obs').value;
+  const resp=document.getElementById('avancar-resp').value;
+  const ea=f.etapas[p.etapa]||{};
+  const histItem={data:new Date().toLocaleDateString('pt-BR'),acao:'Etapa '+(p.etapa+1)+' concluída: '+ea.nome+(obs?' — '+obs:''),resp:resp||p.resp||user.nome};
+  const novaEtapa = p.etapa<f.etapas.length-1 ? p.etapa+1 : p.etapa;
+  const novoStatus = p.etapa<f.etapas.length-1 ? 'andamento' : 'concluido';
+  db.collection('processos').doc(p.id).update({
+    hist:firebase.firestore.FieldValue.arrayUnion(histItem),
+    etapa:novaEtapa, status:novoStatus, checklist:{},
+    resp: resp||p.resp||''
+  }).then(()=>closeModal('modal-avancar'));
+}
+
+function salvarStatus(){
+  const p=procAtual; if(!p) return;
+  const status=document.getElementById('upd-status').value;
+  const obs=document.getElementById('upd-obs').value;
+  const updates={status};
+  if(obs) updates.hist=firebase.firestore.FieldValue.arrayUnion({data:new Date().toLocaleDateString('pt-BR'),acao:'Status: '+obs,resp:user.nome});
+  db.collection('processos').doc(p.id).update(updates).then(()=>closeModal('modal-upd-status'));
+}
+
+// ═══ DOCUMENTOS ═══
+function renderDocs(){
+  const all=[...APP.docs];
+  APP.processos.forEach(p=>{(p.docs||[]).forEach(d=>{all.push(Object.assign({},d,{cid:p.cid,lid:p.lid,por:'Equipe HP'}));});});
+  document.getElementById('docs-tbody').innerHTML=all.map(d=>`<tr>
+    <td class="td-main"><strong>📎 ${d.url?`<a href="${d.url}" target="_blank" rel="noopener" style="color:inherit">${d.nome}</a>`:d.nome}</strong></td>
+    <td style="font-size:12px">${nomeCli(d.cid)} / ${(APP.licencas.find(l=>l.id===d.lid)||{}).tipo||'—'}</td>
+    <td style="font-size:12px;color:var(--text2)">${d.etapa||'—'}</td>
+    <td>${d.por||'—'}</td>
+    <td style="font-family:'DM Mono',monospace;font-size:11px">${d.data||'—'}</td>
+    <td><span class="tag">${d.tipo||'PDF'}</span></td>
+  </tr>`).join('')||'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text3)">Nenhum documento.</td></tr>';
+}
+
+// ═══ FLUXOS ═══
+function renderFluxos(){
+  if(!APP.fluxos[fluxoAtual]) fluxoAtual=Object.keys(APP.fluxos)[0]||'';
+  document.getElementById('fluxos-lateral').innerHTML=Object.entries(APP.fluxos).map(([k,f])=>`
+    <button class="sb-item${fluxoAtual===k?' active':''}" style="color:${fluxoAtual===k?'#C9A052':'#3D3018'};background:${fluxoAtual===k?'var(--accent-dim)':'transparent'};border-radius:var(--r-sm)" onclick="selFluxo('${k}',this)">
+      📋 ${f.nome}
+    </button>`).join('');
+  renderCanvas();
+}
+
+function selFluxo(k,el){
+  fluxoAtual=k;
+  document.querySelectorAll('#fluxos-lateral .sb-item').forEach(b=>b.classList.remove('active'));
+  if(el){el.classList.add('active');el.style.color='#C9A052';el.style.background='var(--accent-dim)';}
+  document.querySelectorAll('#fluxos-lateral .sb-item').forEach(b=>{if(!b.classList.contains('active')){b.style.color='#3D3018';b.style.background='transparent';}});
+  document.getElementById('stage-detail').style.display='none';
+  renderCanvas();
+}
+
+function renderCanvas(){
+  const f=APP.fluxos[fluxoAtual]; if(!f){ document.getElementById('flow-canvas').innerHTML=''; document.getElementById('fluxo-titulo').textContent='—'; document.getElementById('fluxo-meta').textContent=''; return; }
+  document.getElementById('fluxo-titulo').textContent=f.nome;
+  document.getElementById('fluxo-meta').textContent=f.etapas.length+' etapas · '+f.desc;
+  document.getElementById('flow-canvas').innerHTML=f.etapas.map((e,i)=>`
+    <div class="flow-stage">
+      <div class="flow-node${etapaIdx===i?' fn-active':''}" onclick="selEtapa(${i})">
+        <div class="fn-num">${e.num}</div><div class="fn-name">${e.nome}</div><div class="fn-sla">SLA: ${e.sla}d</div>
+      </div>
+      ${i<f.etapas.length-1?'<div class="flow-arrow">→</div>':''}
+    </div>`).join('')+`<div class="flow-stage"><div class="flow-add" onclick="openModal('modal-nova-etapa')">+ Etapa</div></div>`;
+  document.getElementById('fluxo-resumo').innerHTML=f.etapas.map((e,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="width:20px;height:20px;border-radius:50%;background:var(--accent-dim);color:#C9A052;font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</div>
+      <div><div style="font-size:12px;font-weight:500">${e.nome}</div><div style="font-size:10px;color:var(--text3)">${e.sla}d úteis</div></div>
+    </div>`).join('');
+}
+
+function selEtapa(i){
+  etapaIdx=i;
+  const e=APP.fluxos[fluxoAtual].etapas[i];
+  document.getElementById('sd-name').textContent=e.nome;
+  document.getElementById('sd-input-name').value=e.nome;
+  document.getElementById('sd-input-sla').value=e.sla;
+  document.getElementById('sd-input-desc').value=e.desc;
+  document.getElementById('sd-checklist').innerHTML=(e.checklist||[]).map(item=>`
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">${item}</div></div>`).join('');
+  document.getElementById('stage-detail').style.display='';
+  renderCanvas();
+}
+
+function salvarEtapa(){
+  const f=APP.fluxos[fluxoAtual];
+  const e=f.etapas[etapaIdx]; if(!e) return;
+  const nome=document.getElementById('sd-input-name').value;
+  const sla=parseInt(document.getElementById('sd-input-sla').value)||1;
+  const desc=document.getElementById('sd-input-desc').value;
+  const checklist=Array.from(document.querySelectorAll('#sd-checklist .check-label')).map(el=>el.textContent.trim());
+  const etapas=f.etapas.map((et,i)=> i===etapaIdx ? Object.assign({},et,{nome,sla,desc,checklist}) : et);
+  db.collection('fluxos').doc(fluxoAtual).update({etapas});
+}
+
+function addItemFluxo(){
+  const item=document.createElement('div');
+  item.className='check-item'; item.onclick=function(){toggleCheck(this);};
+  item.innerHTML='<div class="check-box"></div><div class="check-label" contenteditable="true">Novo item</div>';
+  document.getElementById('sd-checklist').appendChild(item);
+  item.querySelector('.check-label').focus();
+}
+
+function toggleCheck(el){
+  el.classList.toggle('done');
+  el.querySelector('.check-box').textContent=el.classList.contains('done')?'✓':'';
+}
+
+function salvarNovoFluxo(){
+  const nome=document.getElementById('nf-nome').value.trim();
+  if(!nome){alert('Informe o nome do fluxo');return;}
+  const k='fluxo_'+Date.now();
+  db.collection('fluxos').doc(k).set({nome,desc:document.getElementById('nf-desc').value,etapas:[]}).then(()=>{
+    fluxoAtual=k; closeModal('modal-novo-fluxo');
+  });
+}
+
+function adicionarEtapa(){
+  const nome=document.getElementById('ne-nome').value.trim();
+  if(!nome){alert('Informe o nome da etapa');return;}
+  const f=APP.fluxos[fluxoAtual];
+  const nova={num:String(f.etapas.length+1).padStart(2,'0'),nome,sla:parseInt(document.getElementById('ne-sla').value)||5,desc:document.getElementById('ne-desc').value,checklist:[]};
+  db.collection('fluxos').doc(fluxoAtual).update({etapas:[...f.etapas,nova]}).then(()=>closeModal('modal-nova-etapa'));
+}
+
+// ═══ EQUIPE ═══
+function renderEquipe(){
+  document.getElementById('equipe-grid').innerHTML=APP.equipe.map(m=>{
+    const procs=APP.processos.filter(p=>p.resp===m.nome&&p.status!=='concluido').length;
+    const lics=APP.licencas.filter(l=>l.resp===m.nome).length;
+    return`<div class="card" style="text-align:center;padding:22px;margin-bottom:0">
+      <div style="width:52px;height:52px;border-radius:50%;background:${m.cor};color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-family:'DM Mono',monospace">${m.ini}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:600">${m.nome}</div>
+      <div style="font-size:11px;color:var(--text3);margin:3px 0 14px">${m.cargo||'—'}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:var(--bg3);border-radius:var(--r-sm);padding:10px"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">${procs}</div><div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase">Processos</div></div>
+        <div style="background:var(--bg3);border-radius:var(--r-sm);padding:10px"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">${lics}</div><div style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase">Licenças</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══ SALVAR DADOS ═══
+function salvarCliente(){
+  const nome=document.getElementById('nc-nome').value.trim();
+  const email=document.getElementById('nc-email').value.trim();
+  const al=document.getElementById('nc-alert');
+  if(!nome||!email){al.textContent='Preencha os campos obrigatórios.';al.classList.remove('hidden');return;}
+  al.classList.add('hidden');
+  db.collection('clientes').add({nome,cnpj:document.getElementById('nc-cnpj').value,seg:document.getElementById('nc-seg').value,cidade:document.getElementById('nc-cidade').value,uf:document.getElementById('nc-uf').value,email,tel:document.getElementById('nc-tel').value,resp:document.getElementById('nc-resp').value,obs:document.getElementById('nc-obs').value})
+    .then(()=>closeModal('modal-novo-cliente'));
+}
+
+function salvarLicenca(){
+  const cid=document.getElementById('nl-cliente').value;
+  const venc=document.getElementById('nl-vencimento').value;
+  const al=document.getElementById('nl-alert');
+  if(!cid||!venc){al.textContent='Preencha os campos obrigatórios.';al.classList.remove('hidden');return;}
+  al.classList.add('hidden');
+  db.collection('licencas').add({cid,tipo:document.getElementById('nl-tipo').value,num:document.getElementById('nl-numero').value,orgao:document.getElementById('nl-orgao').value,emissao:document.getElementById('nl-emissao').value,venc,resp:document.getElementById('nl-resp').value,obs:document.getElementById('nl-obs').value})
+    .then(()=>closeModal('modal-nova-licenca'));
+}
+
+function salvarProcesso(){
+  const cid=document.getElementById('np-cliente').value;
+  const lid=document.getElementById('np-licenca').value;
+  const al=document.getElementById('np-alert');
+  if(!cid||!lid){al.textContent='Selecione o cliente e a licença.';al.classList.remove('hidden');return;}
+  al.classList.add('hidden');
+  db.collection('processos').add({cid,lid,tipo:document.getElementById('np-tipo').value,fluxo:document.getElementById('np-fluxo').value,etapa:0,status:'andamento',resp:document.getElementById('np-resp').value,prazo:document.getElementById('np-prazo').value,obs:document.getElementById('np-obs').value,hist:[{data:new Date().toLocaleDateString('pt-BR'),acao:'Processo criado',resp:user.nome}],chat:[],docs:[],checklist:{}})
+    .then(()=>closeModal('modal-novo-processo'));
+}
+
+function salvarMembro(){
+  const nome=document.getElementById('nm-nome').value.trim();
+  if(!nome) return;
+  const ini=nome.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const cores=['#C9A052','#2A6099','#2E7D52','#C87400','#8B5CF6'];
+  db.collection('equipe').add({nome,cargo:document.getElementById('nm-cargo').value,email:document.getElementById('nm-email').value,ini,cor:cores[APP.equipe.length%cores.length]})
+    .then(()=>closeModal('modal-novo-membro'));
+}
+
+// ═══ UI ═══
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+
+function ptab(id,el){
+  ['visao','checklist','docs','chat','hist'].forEach(t=>{const el2=document.getElementById('ptab-'+t);if(el2)el2.classList.add('hidden');});
+  const t=document.getElementById('ptab-'+id);if(t)t.classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(el)el.classList.add('active');
+  if(id==='chat')renderChat();
+}
+
+function carregarLicencasModal(){
+  const cid=document.getElementById('np-cliente').value;
+  const el=document.getElementById('np-licenca');
+  const lics=APP.licencas.filter(l=>l.cid===cid);
+  el.innerHTML=lics.length?lics.map(l=>`<option value="${l.id}">${l.tipo} · ${l.num||'sem nº'}</option>`).join(''):'<option value="">Nenhuma licença cadastrada</option>';
+}
+
+function populateSelects(){
+  ['nl-cliente','np-cliente'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const atual=el.value;
+    el.innerHTML='<option value="">Selecione...</option>'+APP.clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+    if(atual) el.value=atual;
+  });
+  ['nc-resp','nl-resp','np-resp'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const atual=el.value;
+    el.innerHTML='<option value="">Selecione...</option>'+APP.equipe.map(e=>`<option value="${e.nome}">${e.nome}</option>`).join('');
+    if(atual) el.value=atual;
+  });
+  const nf=document.getElementById('np-fluxo');
+  if(nf) nf.innerHTML=Object.entries(APP.fluxos).map(([k,f])=>`<option value="${k}">${f.nome}</option>`).join('');
+  const fc=document.getElementById('lic-fc');
+  if(fc){ const atual=fc.value; fc.innerHTML='<option value="">Todos os clientes</option>'+APP.clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join(''); if(atual) fc.value=atual; }
+  const pfr=document.getElementById('proc-fr');
+  if(pfr){ const atual=pfr.value; pfr.innerHTML='<option value="">Todos os responsáveis</option>'+APP.equipe.map(e=>`<option value="${e.nome}">${e.nome}</option>`).join(''); if(atual) pfr.value=atual; }
+}
+</script>
+</body>
+</html>
