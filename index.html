@@ -567,11 +567,14 @@ tbody tr:hover td{background:var(--bg3);}
   <div class="modal">
     <div class="modal-header"><h3>Novo cliente</h3><button class="modal-close" onclick="closeModal('modal-novo-cliente')">✕</button></div>
     <div class="form-grid">
+      <div class="fg full"><label>CNPJ *</label>
+        <div style="display:flex;gap:8px"><input id="nc-cnpj" placeholder="Digite o CNPJ — os dados são preenchidos automaticamente" oninput="cnpjDigitado(this)" onkeydown="if(event.key==='Enter')buscarCnpj()" style="flex:1"/><button type="button" class="btn btn-ghost" id="nc-buscar" onclick="buscarCnpj()">Buscar</button></div>
+        <div id="nc-cnpj-info" style="font-size:11.5px;margin-top:5px;color:var(--text3)"></div>
+      </div>
       <div class="fg full"><label>Razão social *</label><input id="nc-nome" placeholder="Nome da empresa"/></div>
-      <div class="fg"><label>CNPJ *</label><input id="nc-cnpj" placeholder="00.000.000/0001-00"/></div>
       <div class="fg"><label>Segmento</label><select id="nc-seg"><option>Clínica / Consultório</option><option>Laboratório</option><option>Hospital</option><option>Farmácia</option><option>Importadora</option><option>Outro</option></select></div>
       <div class="fg"><label>Cidade</label><input id="nc-cidade" placeholder="São Paulo"/></div>
-      <div class="fg"><label>UF</label><select id="nc-uf"><option>SP</option><option>RJ</option><option>MG</option><option>RS</option><option>PR</option><option>SC</option><option>BA</option><option>GO</option><option>DF</option></select></div>
+      <div class="fg"><label>UF</label><select id="nc-uf"><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option selected>SP</option><option>SE</option><option>TO</option></select></div>
       <div class="fg"><label>E-mail *</label><input id="nc-email" type="email" placeholder="contato@empresa.com"/></div>
       <div class="fg"><label>Telefone</label><input id="nc-tel" placeholder="(11) 99999-9999"/></div>
       <div class="fg"><label>Responsável HP</label><select id="nc-resp"><option value="">Selecione...</option></select></div>
@@ -1356,15 +1359,63 @@ function renderEquipe(){
   }).join('');
 }
 
+// ═══ BUSCA DE CNPJ (BrasilAPI) ═══
+let dadosCnpj=null;
+const soDigitos=v=>String(v||'').replace(/\D/g,'');
+function fmtCnpj(d){d=soDigitos(d).slice(0,14);return d.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');}
+function fmtTel(t){const d=soDigitos(t);if(d.length===10)return`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;if(d.length===11)return`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;return t||'';}
+const titulo=t=>String(t||'').toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+function cnpjValido(c){
+  c=soDigitos(c); if(c.length!==14||/^(\d)\1+$/.test(c)) return false;
+  const calc=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=+c[i]*p--;if(p<2)p=9;}const r=s%11;return r<2?0:11-r;};
+  return calc(12)===+c[12]&&calc(13)===+c[13];
+}
+function infoCnpj(txt,cor){const el=document.getElementById('nc-cnpj-info');el.textContent=txt;el.style.color=cor||'var(--text3)';}
+function cnpjDigitado(el){
+  const d=soDigitos(el.value); el.value=fmtCnpj(d); dadosCnpj=null;
+  if(d.length===14) buscarCnpj(); else infoCnpj('');
+}
+async function buscarCnpj(){
+  const d=soDigitos(document.getElementById('nc-cnpj').value);
+  if(d.length!==14) return infoCnpj('O CNPJ tem 14 números.','var(--amber)');
+  if(!cnpjValido(d)) return infoCnpj('CNPJ inválido. Confira os números.','var(--red)');
+  const dup=APP.clientes.find(c=>soDigitos(c.cnpj)===d);
+  if(dup) infoCnpj('Atenção: este CNPJ já está cadastrado como '+dup.nome+'.','var(--amber)');
+  const btn=document.getElementById('nc-buscar'); btn.disabled=true; btn.textContent='Buscando...';
+  try{
+    const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+d);
+    if(r.status===404) throw new Error('CNPJ não encontrado na Receita.');
+    if(!r.ok) throw new Error('Consulta indisponível agora. Preencha manualmente ou tente de novo.');
+    const j=await r.json();
+    dadosCnpj=j;
+    document.getElementById('nc-nome').value=j.razao_social||'';
+    if(j.municipio) document.getElementById('nc-cidade').value=titulo(j.municipio);
+    if(j.uf) document.getElementById('nc-uf').value=j.uf;
+    if(j.email) document.getElementById('nc-email').value=j.email.toLowerCase();
+    if(j.ddd_telefone_1) document.getElementById('nc-tel').value=fmtTel(j.ddd_telefone_1);
+    const sit=(j.descricao_situacao_cadastral||'').toUpperCase();
+    const partes=[j.nome_fantasia?'Fantasia: '+j.nome_fantasia:'', j.cnae_fiscal_descricao?'CNAE: '+j.cnae_fiscal_descricao:'', sit?'Situação: '+sit:''].filter(Boolean);
+    if(!dup) infoCnpj((sit&&sit!=='ATIVA'?'⚠ Empresa não está ativa na Receita · ':'✓ ')+partes.join(' · '), sit&&sit!=='ATIVA'?'var(--red)':'var(--green)');
+  }catch(e){ if(!dup) infoCnpj(e.message,'var(--red)'); }
+  finally{ btn.disabled=false; btn.textContent='Buscar'; }
+}
+
 // ═══ SALVAR DADOS ═══
+function limparNovoCliente(){
+  ['nc-cnpj','nc-nome','nc-cidade','nc-email','nc-tel','nc-obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('nc-uf').value='SP'; dadosCnpj=null; infoCnpj('');
+}
 function salvarCliente(){
   const nome=document.getElementById('nc-nome').value.trim();
   const email=document.getElementById('nc-email').value.trim();
   const al=document.getElementById('nc-alert');
   if(!nome||!email){al.textContent='Preencha os campos obrigatórios.';al.classList.remove('hidden');return;}
   al.classList.add('hidden');
-  db.collection('clientes').add({nome,cnpj:document.getElementById('nc-cnpj').value,seg:document.getElementById('nc-seg').value,cidade:document.getElementById('nc-cidade').value,uf:document.getElementById('nc-uf').value,email,tel:document.getElementById('nc-tel').value,resp:document.getElementById('nc-resp').value,obs:document.getElementById('nc-obs').value})
-    .then(()=>closeModal('modal-novo-cliente'));
+  const j=dadosCnpj&&soDigitos(dadosCnpj.cnpj)===soDigitos(document.getElementById('nc-cnpj').value)?dadosCnpj:null;
+  const extra=j?{fantasia:j.nome_fantasia||'',cnae:j.cnae_fiscal?String(j.cnae_fiscal):'',cnaeDesc:j.cnae_fiscal_descricao||'',situacao:j.descricao_situacao_cadastral||'',
+    endereco:[j.descricao_tipo_de_logradouro,j.logradouro].filter(Boolean).join(' ')+(j.numero?', '+j.numero:'')+(j.complemento?' - '+j.complemento:'')+(j.bairro?' · '+j.bairro:''),cep:j.cep||''}:{};
+  db.collection('clientes').add(Object.assign({nome,cnpj:document.getElementById('nc-cnpj').value,seg:document.getElementById('nc-seg').value,cidade:document.getElementById('nc-cidade').value,uf:document.getElementById('nc-uf').value,email,tel:document.getElementById('nc-tel').value,resp:document.getElementById('nc-resp').value,obs:document.getElementById('nc-obs').value},extra))
+    .then(()=>{ closeModal('modal-novo-cliente'); limparNovoCliente(); });
 }
 
 function salvarLicenca(){
