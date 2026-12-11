@@ -244,23 +244,28 @@ tbody tr:hover td{background:var(--bg3);}
     <div class="wordmark">Permits<span>Hub</span></div>
     <div class="role-pill" id="role-pill">⬡ HP ADMIN</div>
   </div>
-  <div class="sb-section">
+  <div class="sb-section nav-staff">
     <div class="sb-label">Principal</div>
     <button class="sb-item active" onclick="nav('dashboard',this)"><span class="si-icon">▦</span> Dashboard</button>
     <button class="sb-item" onclick="nav('alertas',this)"><span class="si-icon">◉</span> Alertas <span class="si-badge hidden" id="sb-alertas-badge">0</span></button>
   </div>
-  <div class="sb-section">
+  <div class="sb-section nav-staff">
     <div class="sb-label">Gestão</div>
     <button class="sb-item" onclick="nav('clientes',this)"><span class="si-icon">⊞</span> Clientes <span class="si-count" id="sb-clientes-count"></span></button>
     <button class="sb-item" onclick="nav('licencas',this)"><span class="si-icon">☰</span> Licenças <span class="si-count" id="sb-licencas-count"></span></button>
     <button class="sb-item" onclick="nav('processos',this)"><span class="si-icon">◈</span> Processos <span class="si-count" id="sb-processos-count"></span></button>
     <button class="sb-item" onclick="nav('documentos',this)"><span class="si-icon">📄</span> Documentos</button>
   </div>
-  <div class="sb-section" id="nav-admin">
+  <div class="sb-section" id="nav-cliente" style="display:none">
+    <div class="sb-label">Minha empresa</div>
+    <button class="sb-item" onclick="nav('portal',this)"><span class="si-icon">◎</span> Meu painel</button>
+  </div>
+  <div class="sb-section nav-staff" id="nav-admin">
     <div class="sb-label">Administração</div>
     <button class="sb-item" onclick="nav('fluxos',this)"><span class="si-icon">⇌</span> Fluxos</button>
     <button class="sb-item" onclick="nav('equipe',this)"><span class="si-icon">👤</span> Equipe</button>
     <button class="sb-item" onclick="nav('portal',this)"><span class="si-icon">◎</span> Portal cliente</button>
+    <button class="sb-item" id="nav-acessos" onclick="nav('acessos',this)"><span class="si-icon">🔑</span> Acessos</button>
   </div>
   <div class="sb-bottom">
     <button class="role-btn" onclick="fazerLogout()"><span>→</span><span>Sair</span></button>
@@ -487,32 +492,51 @@ tbody tr:hover td{background:var(--bg3);}
 
     <!-- PORTAL CLIENTE -->
     <div class="page" id="page-portal">
-      <div class="page-header"><div><h2>Portal do Cliente</h2><p>Visualização como o cliente enxerga o sistema</p></div></div>
-      <div class="alert-banner">⚠ Modo visualização cliente — notas internas e chat da equipe estão ocultos.</div>
+      <div class="page-header">
+        <div><h2 id="portal-titulo">Portal do Cliente</h2><p id="portal-sub">Visualização como o cliente enxerga o sistema</p></div>
+        <select id="portal-cli" onchange="renderPortal()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"></select>
+      </div>
+      <div class="alert-banner" id="portal-banner">⚠ Modo visualização cliente — notas internas e chat da equipe estão ocultos.</div>
       <div class="metrics">
-        <div class="metric dark"><div class="metric-val accent">5</div><div class="metric-lbl">Licenças ativas</div></div>
-        <div class="metric"><div class="metric-val amber">1</div><div class="metric-lbl">Pendências</div><div class="metric-sub">documentos aguardados</div></div>
-        <div class="metric"><div class="metric-val">3</div><div class="metric-lbl">Processos</div><div class="metric-sub">em andamento</div></div>
-        <div class="metric"><div class="metric-val green">2</div><div class="metric-lbl">Concluídos</div><div class="metric-sub">este ano</div></div>
+        <div class="metric dark"><div class="metric-val accent" id="pt-ativas">—</div><div class="metric-lbl">Licenças</div><div class="metric-sub">cadastradas</div></div>
+        <div class="metric"><div class="metric-val amber" id="pt-avencer">—</div><div class="metric-lbl">A vencer</div><div class="metric-sub">próximos 30 dias</div></div>
+        <div class="metric"><div class="metric-val" id="pt-andamento">—</div><div class="metric-lbl">Processos</div><div class="metric-sub">em andamento</div></div>
+        <div class="metric"><div class="metric-val green" id="pt-concluidos">—</div><div class="metric-lbl">Concluídos</div><div class="metric-sub">no total</div></div>
       </div>
       <div class="card">
         <div class="card-title">Minhas licenças</div>
         <div class="tbl-wrap"><table>
           <thead><tr><th>Tipo</th><th>Nº Licença</th><th>Vencimento</th><th>Status</th><th>Processo</th></tr></thead>
-          <tbody>
-            <tr><td>Vigilância Sanitária</td><td style="font-family:'DM Mono',monospace;font-size:11px">VS-2021-4451</td><td style="color:var(--red);font-weight:500">24/04/2026</td><td><span class="badge b-red">Vencida</span></td><td><span class="badge b-accent">Renovação iniciada</span></td></tr>
-            <tr><td>ANVISA</td><td style="font-family:'DM Mono',monospace;font-size:11px">AN-2023-7720</td><td>10/08/2026</td><td><span class="badge b-green">Regular</span></td><td><span class="badge b-gray">—</span></td></tr>
-            <tr><td>CNES</td><td style="font-family:'DM Mono',monospace;font-size:11px">CN-2022-1190</td><td style="color:var(--amber);font-weight:500">20/05/2026</td><td><span class="badge b-amber">Atenção</span></td><td><span class="badge b-accent">Em andamento</span></td></tr>
-          </tbody>
+          <tbody id="pt-licencas"></tbody>
         </table></div>
       </div>
       <div class="card">
-        <div class="card-title">Mensagens</div>
-        <div class="chat-wrap" style="max-height:180px">
-          <div class="chat-msg"><div class="chat-avatar" style="background:var(--accent-dim);color:#C9A052;border-color:rgba(184,149,42,0.3)">HP</div><div class="chat-bubble"><p>Olá! Sua licença de Vigilância Sanitária vence em breve. Já iniciamos o processo de renovação. Precisamos do Laudo de Vistoria atualizado.</p><div class="chat-meta">Health Permits · 28/04 10:30</div></div></div>
-          <div class="chat-msg mine"><div class="chat-avatar">CL</div><div class="chat-bubble"><p>Obrigado pelo aviso. Estamos providenciando o laudo com o responsável técnico.</p><div class="chat-meta">Cliente · 28/04 14:15</div></div></div>
-        </div>
-        <div class="chat-input-wrap"><input type="text" placeholder="Enviar mensagem para a Health Permits..."/><button class="btn btn-accent btn-sm">Enviar</button></div>
+        <div class="card-title">Processos em andamento</div>
+        <div id="pt-processos"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Documentos</div>
+        <div id="pt-docs"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Mensagens com a Health Permits</div>
+        <div class="chat-wrap" style="max-height:260px" id="pt-chat"></div>
+        <div class="chat-input-wrap"><input type="text" id="pt-chat-in" placeholder="Escreva sua mensagem..." onkeydown="if(event.key==='Enter')enviarMsgPortal()"/><button class="btn btn-accent btn-sm" onclick="enviarMsgPortal()">Enviar</button></div>
+      </div>
+    </div>
+
+    <!-- ACESSOS -->
+    <div class="page" id="page-acessos">
+      <div class="page-header">
+        <div><h2>Acessos</h2><p>Quem pode entrar no Permits Hub e o que cada um vê</p></div>
+        <button class="btn btn-accent" onclick="abrirNovoAcesso()">+ Novo acesso</button>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Cliente</th><th></th></tr></thead>
+          <tbody id="acessos-tbody"></tbody>
+        </table></div>
+        <div style="font-size:11.5px;color:var(--text3);margin-top:10px">Admin vê e edita tudo e gerencia acessos. Equipe vê e edita a operação. Cliente vê só o próprio painel: licenças, processos, documentos e mensagens da empresa dele.</div>
       </div>
     </div>
 
@@ -521,6 +545,24 @@ tbody tr:hover td{background:var(--bg3);}
 </div><!-- /app -->
 
 <!-- MODAIS -->
+<div class="modal-overlay" id="modal-novo-acesso">
+  <div class="modal" style="width:480px">
+    <div class="modal-header"><h3>Novo acesso</h3><button class="modal-close" onclick="closeModal('modal-novo-acesso')">✕</button></div>
+    <div class="form-grid">
+      <div class="fg full"><label>Nome *</label><input id="na-nome" placeholder="Nome da pessoa"/></div>
+      <div class="fg"><label>E-mail *</label><input id="na-email" type="email" placeholder="pessoa@empresa.com"/></div>
+      <div class="fg"><label>Senha provisória *</label><input id="na-senha" type="text" placeholder="mínimo 6 caracteres"/></div>
+      <div class="fg"><label>Papel *</label><select id="na-role" onchange="document.getElementById('na-cli-wrap').style.display=this.value==='cliente'?'':'none'"><option value="cliente">Cliente</option><option value="equipe">Equipe</option><option value="admin">Admin</option></select></div>
+      <div class="fg" id="na-cli-wrap"><label>Cliente *</label><select id="na-cli"></select></div>
+    </div>
+    <div class="alert-banner hidden" id="na-alert" style="margin-top:12px"></div>
+    <div class="info-box" style="margin-top:10px">ℹ️ Passe o e-mail e a senha provisória para a pessoa. O link de acesso é o mesmo do sistema.</div>
+    <div class="form-actions">
+      <button class="btn btn-accent" id="na-btn" onclick="salvarAcesso()">Criar acesso</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-novo-acesso')">Cancelar</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-novo-cliente">
   <div class="modal">
     <div class="modal-header"><h3>Novo cliente</h3><button class="modal-close" onclick="closeModal('modal-novo-cliente')">✕</button></div>
@@ -654,7 +696,7 @@ tbody tr:hover td{background:var(--bg3);}
       <div class="fg"><label>Cargo</label><input id="nm-cargo" placeholder="Ex: Consultora Sênior"/></div>
       <div class="fg"><label>E-mail</label><input id="nm-email" type="email" placeholder="ana@healthpermits.com"/></div>
     </div>
-    <div class="info-box" style="margin-top:10px">ℹ️ O acesso ao sistema para este membro deve ser criado manualmente no Firebase Authentication.</div>
+    <div class="info-box" style="margin-top:10px">ℹ️ Para este membro entrar no sistema, crie o login dele em Administração → Acessos.</div>
     <div class="form-actions">
       <button class="btn btn-accent" onclick="salvarMembro()">Adicionar</button>
       <button class="btn btn-ghost" onclick="closeModal('modal-novo-membro')">Cancelar</button>
@@ -683,8 +725,14 @@ const db = firebase.firestore();
 const storage = firebase.storage();
 
 // ═══ ESTADO ═══
-let APP = { clientes:[], licencas:[], processos:[], fluxos:{}, equipe:[], docs:[] };
+let APP = { clientes:[], licencas:[], processos:[], fluxos:{}, equipe:[], docs:[], usuarios:[] };
 let user = null;
+let chatInterno = [];      // mensagens internas do processo aberto
+let unsubChatInterno = null;
+let chatPortal = [];       // mensagens do cliente exibido no portal
+let unsubChatPortal = null, chatPortalCid = null;
+const isStaff = ()=> !!user && (user.role==='admin' || user.role==='equipe');
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let procAtual = null;
 let fluxoAtual = 'vigsan';
 let etapaIdx = 0;
@@ -729,22 +777,39 @@ function iniciais(nome){
 
 auth.onAuthStateChanged(async (u)=>{
   if(u){
-    let perfil={ nome:u.email, role:'admin', ini:iniciais(u.email) };
+    let perfil=null;
     try{
       const snap=await db.collection('usuarios').doc(u.uid).get();
-      if(snap.exists) perfil=Object.assign(perfil,snap.data());
+      if(snap.exists) perfil=snap.data();
     }catch(e){}
-    user={ uid:u.uid, email:u.email, nome:perfil.nome, role:perfil.role, ini:perfil.ini };
+    const roleOk = perfil && ['admin','equipe','cliente'].includes(perfil.role) && (perfil.role!=='cliente' || perfil.cid);
+    if(!roleOk){
+      const er=document.getElementById('login-erro');
+      er.textContent='Seu login ainda não tem acesso liberado. Fale com a Health Permits.';
+      er.classList.remove('hidden');
+      auth.signOut();
+      return;
+    }
+    user={ uid:u.uid, email:u.email, nome:perfil.nome||u.email, role:perfil.role, cid:perfil.cid||null, ini:perfil.ini||iniciais(perfil.nome||u.email) };
+    document.getElementById('login-erro').classList.add('hidden');
     document.getElementById('tela-login').style.display='none';
     document.getElementById('app').style.display='flex';
     document.getElementById('role-pill').textContent='⬡ '+user.nome.toUpperCase();
     document.getElementById('topbar-role').textContent=user.nome;
     document.getElementById('topbar-avatar').textContent=user.ini;
-    document.getElementById('nav-admin').style.display=user.role==='admin'?'':'none';
+    const staff=isStaff();
+    document.querySelectorAll('.nav-staff').forEach(el=>el.style.display=staff?'':'none');
+    document.getElementById('nav-cliente').style.display=staff?'none':'';
+    document.getElementById('nav-acessos').style.display=user.role==='admin'?'':'none';
+    document.getElementById('portal-cli').style.display=staff?'':'none';
+    document.getElementById('portal-banner').style.display=staff?'':'none';
     iniciarListeners();
+    nav(staff?'dashboard':'portal');
   } else {
     unsubList.forEach(fn=>fn()); unsubList=[];
-    APP={ clientes:[], licencas:[], processos:[], fluxos:{}, equipe:[], docs:[] };
+    if(unsubChatInterno){unsubChatInterno();unsubChatInterno=null;}
+    if(unsubChatPortal){unsubChatPortal();unsubChatPortal=null;chatPortalCid=null;}
+    APP={ clientes:[], licencas:[], processos:[], fluxos:{}, equipe:[], docs:[], usuarios:[] };
     user=null; procAtual=null;
     document.getElementById('app').style.display='none';
     document.getElementById('tela-login').style.display='flex';
@@ -772,42 +837,42 @@ function rerenderPaginaAtual(){
   else if(id==='documentos') renderDocs();
   else if(id==='fluxos') renderFluxos();
   else if(id==='equipe') renderEquipe();
-  populateSelects();
+  else if(id==='portal') renderPortal();
+  else if(id==='acessos') renderAcessos();
+  if(isStaff()) populateSelects();
 }
 
+function ouvir(query, aplicar){
+  unsubList.push(query.onSnapshot(snap=>{ aplicar(snap); marcarSalvo(); rerenderPaginaAtual(); },
+    err=>{ console.error('Firestore:',err); const el=document.getElementById('save-text'); if(el) el.textContent='Sem permissão para alguns dados'; }));
+}
+const lista = snap => snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+
 function iniciarListeners(){
-  unsubList.push(db.collection('clientes').onSnapshot(snap=>{
-    APP.clientes=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
-    marcarSalvo(); rerenderPaginaAtual();
-  }));
-  unsubList.push(db.collection('licencas').onSnapshot(snap=>{
-    APP.licencas=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
-    marcarSalvo(); rerenderPaginaAtual();
-  }));
-  unsubList.push(db.collection('processos').onSnapshot(snap=>{
-    APP.processos=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+  ouvir(db.collection('fluxos'), snap=>{ const novo={}; snap.docs.forEach(d=>{ novo[d.id]=d.data(); }); APP.fluxos=novo; });
+  if(!isStaff()){
+    // Cliente: só os dados da própria empresa
+    ouvir(db.collection('clientes').doc(user.cid), d=>{ APP.clientes=d.exists?[Object.assign({id:d.id},d.data())]:[]; });
+    ouvir(db.collection('licencas').where('cid','==',user.cid), snap=>{ APP.licencas=lista(snap); });
+    ouvir(db.collection('processos').where('cid','==',user.cid), snap=>{ APP.processos=lista(snap); });
+    return;
+  }
+  ouvir(db.collection('clientes'), snap=>{ APP.clientes=lista(snap); });
+  ouvir(db.collection('licencas'), snap=>{ APP.licencas=lista(snap); });
+  ouvir(db.collection('processos'), snap=>{
+    APP.processos=lista(snap);
     if(procAtual){ const atual=APP.processos.find(p=>p.id===procAtual.id); if(atual) procAtual=atual; }
-    marcarSalvo(); rerenderPaginaAtual();
-  }));
-  unsubList.push(db.collection('fluxos').onSnapshot(snap=>{
-    const novo={};
-    snap.docs.forEach(d=>{ novo[d.id]=d.data(); });
-    APP.fluxos=novo;
-    marcarSalvo(); rerenderPaginaAtual();
-  }));
-  unsubList.push(db.collection('equipe').onSnapshot(snap=>{
-    APP.equipe=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
-    marcarSalvo(); rerenderPaginaAtual();
-  }));
-  unsubList.push(db.collection('documentos').onSnapshot(snap=>{
-    APP.docs=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
-    marcarSalvo(); rerenderPaginaAtual();
-  }));
+  });
+  ouvir(db.collection('equipe'), snap=>{ APP.equipe=lista(snap); });
+  ouvir(db.collection('documentos'), snap=>{ APP.docs=lista(snap); });
+  if(user.role==='admin') ouvir(db.collection('usuarios'), snap=>{ APP.usuarios=lista(snap); });
 }
 
 // ═══ NAV ═══
-const TITLES={dashboard:'Dashboard',alertas:'Alertas',clientes:'Clientes',licencas:'Licenças',processos:'Processos',documentos:'Documentos',fluxos:'Fluxos',equipe:'Equipe',portal:'Portal do Cliente'};
+const TITLES={dashboard:'Dashboard',alertas:'Alertas',clientes:'Clientes',licencas:'Licenças',processos:'Processos',documentos:'Documentos',fluxos:'Fluxos',equipe:'Equipe',portal:'Portal do Cliente',acessos:'Acessos'};
 function nav(pg,el){
+  if(user && !isStaff()) { pg='portal'; el=null; }
+  if(pg==='acessos' && (!user || user.role!=='admin')) pg='dashboard';
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
   const p=document.getElementById('page-'+pg);
@@ -824,7 +889,10 @@ function nav(pg,el){
   else if(pg==='documentos') renderDocs();
   else if(pg==='fluxos') renderFluxos();
   else if(pg==='equipe') renderEquipe();
-  populateSelects();
+  else if(pg==='portal') renderPortal();
+  else if(pg==='acessos') renderAcessos();
+  if(user && !isStaff()) document.getElementById('topbar-title').textContent='Meu painel';
+  if(isStaff()) populateSelects();
 }
 
 // ═══ UTILS ═══
@@ -1010,12 +1078,18 @@ function abrirProcesso(id){
   nav('processos');
   document.getElementById('proc-list-view').classList.add('hidden');
   document.getElementById('proc-detail-view').classList.remove('hidden');
+  if(unsubChatInterno) unsubChatInterno();
+  chatInterno=[];
+  unsubChatInterno=db.collection('processos').doc(id).collection('interno').orderBy('em').onSnapshot(snap=>{
+    chatInterno=snap.docs.map(d=>d.data()); renderChat();
+  }, err=>console.error('Chat interno:',err));
   renderDetalhe();
   ptab('visao',document.querySelector('.tab-btn'));
 }
 
 function fecharDetalhe(){
   procAtual=null;
+  if(unsubChatInterno){unsubChatInterno();unsubChatInterno=null;}
   document.getElementById('proc-list-view').classList.remove('hidden');
   document.getElementById('proc-detail-view').classList.add('hidden');
   renderProcessos();
@@ -1063,12 +1137,17 @@ function renderDetalhe(){
 function renderChat(){
   const p=procAtual; if(!p) return;
   const el=document.getElementById('pd-chat'); if(!el) return;
-  const chat=p.chat||[];
-  el.innerHTML=chat.map(m=>`<div class="chat-msg${m.autor===(user&&user.nome)?' mine':''}">
-    <div class="chat-avatar" ${m.autor===(user&&user.nome)?'style="background:var(--accent-dim);color:#C9A052;border-color:rgba(184,149,42,0.3)"':''}>${m.ini||'HP'}</div>
-    <div class="chat-bubble"><p>${m.texto}</p><div class="chat-meta">${m.autor} · ${m.hora}</div></div>
-  </div>`).join('')||'<div style="color:var(--text3);font-size:12px;text-align:center;padding:16px">Nenhuma mensagem ainda.</div>';
+  const chat=[...(p.chat||[]), ...chatInterno];  // p.chat = mensagens antigas, antes da separação
+  el.innerHTML=chat.map(m=>{ const meu=m.uid?m.uid===user.uid:m.autor===user.nome; return `<div class="chat-msg${meu?' mine':''}">
+    <div class="chat-avatar" ${meu?'style="background:var(--accent-dim);color:#C9A052;border-color:rgba(184,149,42,0.3)"':''}>${esc(m.ini||'HP')}</div>
+    <div class="chat-bubble"><p>${esc(m.texto)}</p><div class="chat-meta">${esc(m.autor)} · ${esc(m.hora)}</div></div>
+  </div>`;}).join('')||'<div style="color:var(--text3);font-size:12px;text-align:center;padding:16px">Nenhuma mensagem ainda.</div>';
   el.scrollTop=el.scrollHeight;
+}
+
+function horaAgora(){
+  const now=new Date();
+  return now.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
 }
 
 function enviarMsg(){
@@ -1076,9 +1155,8 @@ function enviarMsg(){
   const inp=document.getElementById('pd-chat-in');
   const txt=inp.value.trim();
   if(!p||!txt) return;
-  const now=new Date();
-  const msg={texto:txt,autor:user.nome,ini:user.ini,hora:now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')};
-  db.collection('processos').doc(p.id).update({chat:firebase.firestore.FieldValue.arrayUnion(msg)});
+  db.collection('processos').doc(p.id).collection('interno').add({texto:txt,autor:user.nome,ini:user.ini,uid:user.uid,hora:horaAgora(),em:firebase.firestore.FieldValue.serverTimestamp()})
+    .catch(err=>alert('Não foi possível enviar: '+err.message));
   inp.value='';
 }
 
@@ -1305,7 +1383,7 @@ function salvarProcesso(){
   const al=document.getElementById('np-alert');
   if(!cid||!lid){al.textContent='Selecione o cliente e a licença.';al.classList.remove('hidden');return;}
   al.classList.add('hidden');
-  db.collection('processos').add({cid,lid,tipo:document.getElementById('np-tipo').value,fluxo:document.getElementById('np-fluxo').value,etapa:0,status:'andamento',resp:document.getElementById('np-resp').value,prazo:document.getElementById('np-prazo').value,obs:document.getElementById('np-obs').value,hist:[{data:new Date().toLocaleDateString('pt-BR'),acao:'Processo criado',resp:user.nome}],chat:[],docs:[],checklist:{}})
+  db.collection('processos').add({cid,lid,tipo:document.getElementById('np-tipo').value,fluxo:document.getElementById('np-fluxo').value,etapa:0,status:'andamento',resp:document.getElementById('np-resp').value,prazo:document.getElementById('np-prazo').value,obs:document.getElementById('np-obs').value,hist:[{data:new Date().toLocaleDateString('pt-BR'),acao:'Processo criado',resp:user.nome}],docs:[],checklist:{}})
     .then(()=>closeModal('modal-novo-processo'));
 }
 
@@ -1316,6 +1394,146 @@ function salvarMembro(){
   const cores=['#C9A052','#2A6099','#2E7D52','#C87400','#8B5CF6'];
   db.collection('equipe').add({nome,cargo:document.getElementById('nm-cargo').value,email:document.getElementById('nm-email').value,ini,cor:cores[APP.equipe.length%cores.length]})
     .then(()=>closeModal('modal-novo-membro'));
+}
+
+// ═══ PORTAL DO CLIENTE ═══
+function portalCid(){
+  if(!isStaff()) return user.cid;
+  const sel=document.getElementById('portal-cli');
+  const atual=sel.value;
+  sel.innerHTML=APP.clientes.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')||'<option value="">Nenhum cliente</option>';
+  if(atual && APP.clientes.some(c=>c.id===atual)) sel.value=atual;
+  return sel.value;
+}
+
+function renderPortal(){
+  if(!user) return;
+  const cid=portalCid();
+  const cli=APP.clientes.find(c=>c.id===cid);
+  document.getElementById('portal-titulo').textContent=isStaff()?'Portal do Cliente':(cli?cli.nome:'Meu painel');
+  document.getElementById('portal-sub').textContent=isStaff()?'Visualização como o cliente enxerga o sistema':'Licenças, processos e documentos da sua empresa';
+  const lics=APP.licencas.filter(l=>l.cid===cid);
+  const procs=APP.processos.filter(p=>p.cid===cid);
+  const abertos=procs.filter(p=>p.status!=='concluido');
+  document.getElementById('pt-ativas').textContent=lics.length;
+  document.getElementById('pt-avencer').textContent=lics.filter(l=>{const d=dias(l.venc);return d>=0&&d<=30;}).length;
+  document.getElementById('pt-andamento').textContent=abertos.length;
+  document.getElementById('pt-concluidos').textContent=procs.length-abertos.length;
+
+  document.getElementById('pt-licencas').innerHTML=lics.sort((a,b)=>dias(a.venc)-dias(b.venc)).map(l=>{
+    const d=dias(l.venc); const pr=abertos.find(p=>p.lid===l.id);
+    const cor=d<0?'color:var(--red);font-weight:500':d<=30?'color:var(--amber);font-weight:500':'';
+    return `<tr><td>${esc(l.tipo)}</td><td style="font-family:'DM Mono',monospace;font-size:11px">${esc(l.num||'—')}</td><td style="${cor}">${fmtDate(l.venc)}</td><td>${bdgLic(d)}</td><td>${pr?bdgProc(pr.status):'<span class="badge b-gray">—</span>'}</td></tr>`;
+  }).join('')||'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">Nenhuma licença cadastrada.</td></tr>';
+
+  document.getElementById('pt-processos').innerHTML=abertos.map(p=>{
+    const f=getFluxo(p.fluxo); const et=f&&f.etapas?f.etapas:[];
+    const atual=et[p.etapa]; const pct=et.length?Math.round(((p.etapa||0)/et.length)*100):0;
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><strong style="font-size:13px;font-weight:500">${esc(p.tipo||'Processo')}</strong> <span style="font-size:11.5px;color:var(--text3)">· ${esc(nomeLic(p.lid))}</span></div>
+        ${bdgProc(p.status)}
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-top:6px">Etapa atual: <strong style="font-weight:500">${esc(atual?atual.nome:'—')}</strong>${et.length?` (${(p.etapa||0)+1} de ${et.length})`:''}${p.prazo?' · Previsão: '+fmtDate(p.prazo):''}</div>
+      <div style="height:5px;background:var(--bg3);border-radius:3px;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#C9A052"></div></div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:12px;padding:8px 0">Nenhum processo em andamento.</div>';
+
+  const docs=[]; procs.forEach(p=>(p.docs||[]).forEach(d=>docs.push(Object.assign({proc:p.tipo},d))));
+  document.getElementById('pt-docs').innerHTML=docs.length?docs.map(d=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px">
+      <span>📎 ${d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(d.nome)}</a>`:esc(d.nome)} <span style="color:var(--text3);font-size:11px">· ${esc(d.proc||'')}</span></span>
+      <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">${esc(d.data||'')}</span></div>`).join('')
+    :'<div style="color:var(--text3);font-size:12px;padding:8px 0">Nenhum documento ainda.</div>';
+
+  ouvirChatPortal(cid);
+  renderChatPortal();
+}
+
+function ouvirChatPortal(cid){
+  if(cid===chatPortalCid) return;
+  if(unsubChatPortal){unsubChatPortal();unsubChatPortal=null;}
+  chatPortal=[]; chatPortalCid=cid;
+  if(!cid) return;
+  unsubChatPortal=db.collection('clientes').doc(cid).collection('mensagens').orderBy('em').onSnapshot(snap=>{
+    chatPortal=snap.docs.map(d=>d.data()); renderChatPortal();
+  }, err=>console.error('Mensagens:',err));
+}
+
+function renderChatPortal(){
+  const el=document.getElementById('pt-chat'); if(!el) return;
+  el.innerHTML=chatPortal.map(m=>{
+    const meu=m.uid===user.uid; const hp=m.lado==='hp';
+    return `<div class="chat-msg${meu?' mine':''}">
+      <div class="chat-avatar" ${hp?'style="background:var(--accent-dim);color:#C9A052;border-color:rgba(184,149,42,0.3)"':''}>${esc(m.ini||(hp?'HP':'CL'))}</div>
+      <div class="chat-bubble"><p>${esc(m.texto)}</p><div class="chat-meta">${esc(hp?'Health Permits · '+m.autor:m.autor)} · ${esc(m.hora)}</div></div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:12px;text-align:center;padding:16px">Nenhuma mensagem ainda. Fale com a Health Permits por aqui.</div>';
+  el.scrollTop=el.scrollHeight;
+}
+
+function enviarMsgPortal(){
+  const inp=document.getElementById('pt-chat-in');
+  const txt=inp.value.trim(); const cid=chatPortalCid;
+  if(!txt||!cid) return;
+  db.collection('clientes').doc(cid).collection('mensagens').add({texto:txt,autor:user.nome,ini:user.ini,uid:user.uid,lado:isStaff()?'hp':'cliente',hora:horaAgora(),em:firebase.firestore.FieldValue.serverTimestamp()})
+    .catch(err=>alert('Não foi possível enviar: '+err.message));
+  inp.value='';
+}
+
+// ═══ ACESSOS (só admin) ═══
+const PAPEIS={admin:'Admin',equipe:'Equipe',cliente:'Cliente'};
+function renderAcessos(){
+  const tb=document.getElementById('acessos-tbody'); if(!tb) return;
+  tb.innerHTML=APP.usuarios.slice().sort((a,b)=>(a.role||'').localeCompare(b.role||'')||(a.nome||'').localeCompare(b.nome||'')).map(u=>`<tr>
+    <td class="td-main"><strong>${esc(u.nome||'—')}</strong></td>
+    <td style="font-size:12px">${esc(u.email||'—')}</td>
+    <td><span class="badge ${u.role==='admin'?'b-accent':u.role==='equipe'?'b-blue':'b-gray'}">${esc(PAPEIS[u.role]||u.role||'—')}</span></td>
+    <td style="font-size:12px">${u.cid?esc(nomeCli(u.cid)):'—'}</td>
+    <td style="text-align:right">${u.id===user.uid?'<span style="font-size:11px;color:var(--text3)">você</span>':`<button class="btn btn-ghost btn-sm" onclick="removerAcesso('${esc(u.id)}')">Remover acesso</button>`}</td>
+  </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3)">Nenhum acesso.</td></tr>';
+}
+
+function abrirNovoAcesso(){
+  ['na-nome','na-email','na-senha'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('na-role').value='cliente';
+  document.getElementById('na-cli-wrap').style.display='';
+  document.getElementById('na-cli').innerHTML=APP.clientes.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('');
+  document.getElementById('na-alert').classList.add('hidden');
+  openModal('modal-novo-acesso');
+}
+
+let appCadastro=null;
+async function salvarAcesso(){
+  const nome=document.getElementById('na-nome').value.trim();
+  const email=document.getElementById('na-email').value.trim().toLowerCase();
+  const senha=document.getElementById('na-senha').value;
+  const role=document.getElementById('na-role').value;
+  const cid=role==='cliente'?document.getElementById('na-cli').value:null;
+  const al=document.getElementById('na-alert'); const btn=document.getElementById('na-btn');
+  const erro=t=>{al.textContent=t;al.classList.remove('hidden');};
+  if(!nome||!email||!senha) return erro('Preencha nome, e-mail e senha.');
+  if(senha.length<6) return erro('A senha precisa ter pelo menos 6 caracteres.');
+  if(role==='cliente'&&!cid) return erro('Escolha o cliente.');
+  al.classList.add('hidden'); btn.disabled=true; btn.textContent='Criando...';
+  try{
+    // App secundário: cria o login sem desconectar o admin
+    if(!appCadastro) appCadastro=firebase.initializeApp(FIREBASE_CONFIG,'cadastro');
+    const authCad=appCadastro.auth();
+    const cred=await authCad.createUserWithEmailAndPassword(email,senha);
+    await authCad.signOut();
+    const perfil={nome,email,role,ini:iniciais(nome),criadoEm:firebase.firestore.FieldValue.serverTimestamp(),criadoPor:user.uid};
+    if(cid) perfil.cid=cid;
+    await db.collection('usuarios').doc(cred.user.uid).set(perfil);
+    closeModal('modal-novo-acesso');
+  }catch(e){
+    erro(e.code==='auth/email-already-in-use'?'Esse e-mail já tem login cadastrado. Use outro e-mail.':e.code==='auth/invalid-email'?'E-mail inválido.':'Não foi possível criar: '+e.message);
+  }finally{ btn.disabled=false; btn.textContent='Criar acesso'; }
+}
+
+function removerAcesso(uid){
+  const u=APP.usuarios.find(x=>x.id===uid); if(!u) return;
+  if(!confirm('Remover o acesso de '+(u.nome||u.email)+'? A pessoa não vai mais conseguir entrar no sistema.')) return;
+  db.collection('usuarios').doc(uid).delete().catch(e=>alert('Não foi possível remover: '+e.message));
 }
 
 // ═══ UI ═══

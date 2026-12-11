@@ -1,32 +1,73 @@
 rules_version = '2';
 
+// Permits Hub — acesso por papel (usuarios/{uid}.role):
+//   admin   → vê e edita tudo, gerencia acessos
+//   equipe  → vê e edita a operação
+//   cliente → só lê os dados da própria empresa (usuarios/{uid}.cid) e troca mensagens com a HP
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
+    function signedIn() { return request.auth != null; }
+    function perfilRef() { return /databases/$(database)/documents/usuarios/$(request.auth.uid); }
+    function temPerfil() { return signedIn() && exists(perfilRef()); }
+    function perfil() { return get(perfilRef()).data; }
+    function isAdmin() { return temPerfil() && perfil().role == 'admin'; }
+    function isEquipe() { return temPerfil() && perfil().role in ['admin', 'equipe']; }
+    function isCliente(cid) { return temPerfil() && perfil().role == 'cliente' && perfil().cid == cid; }
+    function msgValida() {
+      return request.resource.data.uid == request.auth.uid
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() > 0
+        && request.resource.data.texto.size() <= 4000;
     }
 
-    match /clientes/{id} {
-      allow read, write: if signedIn();
+    match /clientes/{cid} {
+      allow read: if isEquipe() || isCliente(cid);
+      allow write: if isEquipe();
+
+      // Mensagens entre a Health Permits e o cliente (portal)
+      match /mensagens/{mid} {
+        allow read: if isEquipe() || isCliente(cid);
+        allow create: if (isEquipe() && request.resource.data.lado == 'hp' && msgValida())
+                      || (isCliente(cid) && request.resource.data.lado == 'cliente' && msgValida());
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
     }
+
     match /licencas/{id} {
-      allow read, write: if signedIn();
+      allow read: if isEquipe() || isCliente(resource.data.cid);
+      allow write: if isEquipe();
     }
+
     match /processos/{id} {
-      allow read, write: if signedIn();
+      allow read: if isEquipe() || isCliente(resource.data.cid);
+      allow write: if isEquipe();
+
+      // Chat interno da equipe — nunca visível ao cliente
+      match /interno/{mid} {
+        allow read: if isEquipe();
+        allow create: if isEquipe() && msgValida();
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
     }
+
     match /fluxos/{id} {
-      allow read, write: if signedIn();
+      allow read: if temPerfil();
+      allow write: if isEquipe();
     }
+
     match /equipe/{id} {
-      allow read, write: if signedIn();
+      allow read, write: if isEquipe();
     }
+
     match /documentos/{id} {
-      allow read, write: if signedIn();
+      allow read, write: if isEquipe();
     }
-    match /usuarios/{id} {
-      allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == id;
+
+    match /usuarios/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if isAdmin();
     }
   }
 }
