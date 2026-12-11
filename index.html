@@ -369,9 +369,13 @@ tbody tr:hover td{background:var(--bg3);}
           <div><h2>Processos</h2><p>Fluxos de licenciamento em andamento</p></div>
           <button class="btn btn-accent" onclick="openModal('modal-novo-processo')">+ Novo processo</button>
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
           <select id="proc-fs" onchange="renderProcessos()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todos os status</option><option value="andamento">Em andamento</option><option value="atrasado">Atrasado</option><option value="aguardando">Aguardando cliente</option><option value="concluido">Concluído</option></select>
           <select id="proc-fr" onchange="renderProcessos()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todos os responsáveis</option></select>
+          <input id="proc-fq" list="dl-clientes" oninput="renderProcessos()" placeholder="Cliente (nome ou CNPJ)" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;min-width:220px"/>
+          <select id="proc-fct" onchange="renderProcessos()" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-sm);padding:6px 10px;font-size:12.5px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;"><option value="">Todas as contabilidades</option></select>
+          <span id="proc-total" style="font-size:12px;color:var(--text3);align-self:center"></span>
+          <datalist id="dl-clientes"></datalist>
         </div>
         <div id="processos-lista"></div>
       </div>
@@ -579,6 +583,7 @@ tbody tr:hover td{background:var(--bg3);}
       <div class="fg"><label>E-mail *</label><input id="nc-email" type="email" placeholder="contato@empresa.com"/></div>
       <div class="fg"><label>Telefone</label><input id="nc-tel" placeholder="(11) 99999-9999"/></div>
       <div class="fg"><label>Responsável HP</label><select id="nc-resp"><option value="">Selecione...</option></select></div>
+      <div class="fg"><label>Contabilidade do cliente</label><input id="nc-contab" list="dl-contab" placeholder="Ex.: HC Contabilidade"/><datalist id="dl-contab"></datalist></div>
       <div class="fg full"><label>Observações</label><textarea id="nc-obs" placeholder="Informações relevantes..."></textarea></div>
     </div>
     <div id="nc-alert" class="hidden alert-banner red" style="margin-top:8px"></div>
@@ -1011,7 +1016,7 @@ function renderClientes(){
     return`<div class="cliente-card" onclick="filtrarLicCliente('${c.id}')">
       <div>
         <strong style="font-size:13px;font-weight:500">${c.nome}</strong>
-        <small style="font-size:11px;color:var(--text3);display:block;margin-top:2px">${c.seg||'—'} · ${c.cidade||'—'}, ${c.uf||'—'} · ${c.email||'—'}</small>
+        <small style="font-size:11px;color:var(--text3);display:block;margin-top:2px">${esc(c.seg||'—')} · ${esc(c.cidade||'—')}, ${esc(c.uf||'—')}${c.contabilidade?' · Contabilidade: '+esc(c.contabilidade):''}</small>
       </div>
       <div class="cliente-stats">
         <div class="conta-stat"><div class="cs-val">${lics.length}</div><div class="cs-lbl">Licenças</div></div>
@@ -1056,9 +1061,18 @@ function renderProcessos(){
   document.getElementById('sb-processos-count').textContent=APP.processos.filter(p=>p.status!=='concluido').length;
   const fs=document.getElementById('proc-fs').value;
   const fr=document.getElementById('proc-fr').value;
+  const fq=(document.getElementById('proc-fq')||{}).value||'';
+  const fct=(document.getElementById('proc-fct')||{}).value||'';
   let procs=APP.processos;
+  if(fq||fct){
+    const q=fq.trim().toLowerCase(), qd=soDigitos(fq);
+    const ok=new Set(APP.clientes.filter(c=>(!fct||(c.contabilidade||'Sem contabilidade')===fct)&&(!q||(c.nome||'').toLowerCase().includes(q)||(qd.length>=3&&soDigitos(c.cnpj).includes(qd)))).map(c=>c.id));
+    procs=procs.filter(p=>ok.has(p.cid));
+  }
   if(fs) procs=procs.filter(p=>p.status===fs);
   if(fr) procs=procs.filter(p=>p.resp===fr);
+  const tot=document.getElementById('proc-total');
+  if(tot) tot.textContent=(fs||fr||fq||fct)?procs.length+' processo(s)':'';
   document.getElementById('processos-lista').innerHTML=procs.map(p=>{
     const f=getFluxo(p.fluxo);
     const etapas=f?f.etapas:[];
@@ -1067,7 +1081,7 @@ function renderProcessos(){
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
         <div>
           <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600">${nomeCli(p.cid)} — ${(APP.licencas.find(l=>l.id===p.lid)||{}).tipo||'—'}</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:3px">#${p.id.slice(0,6)} · ${p.tipo} · Resp: ${p.resp||'—'}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">#${p.id.slice(0,6)} · ${p.tipo} · Resp: ${p.resp||'—'}${(()=>{const c=APP.clientes.find(c=>c.id===p.cid);return c&&c.contabilidade?' · Contabilidade: '+esc(c.contabilidade):'';})()}</div>
         </div>
         ${bdgProc(p.status)}
       </div>
@@ -1411,7 +1425,7 @@ async function buscarCnpj(){
 
 // ═══ SALVAR DADOS ═══
 function limparNovoCliente(){
-  ['nc-cnpj','nc-nome','nc-cidade','nc-email','nc-tel','nc-obs'].forEach(id=>document.getElementById(id).value='');
+  ['nc-cnpj','nc-nome','nc-cidade','nc-email','nc-tel','nc-obs','nc-contab'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('nc-uf').value='SP'; dadosCnpj=null; infoCnpj('');
 }
 function salvarCliente(){
@@ -1423,7 +1437,7 @@ function salvarCliente(){
   const j=dadosCnpj&&soDigitos(dadosCnpj.cnpj)===soDigitos(document.getElementById('nc-cnpj').value)?dadosCnpj:null;
   const extra=j?{fantasia:j.nome_fantasia||'',cnae:j.cnae_fiscal?String(j.cnae_fiscal):'',cnaeDesc:j.cnae_fiscal_descricao||'',situacao:j.descricao_situacao_cadastral||'',
     endereco:[j.descricao_tipo_de_logradouro,j.logradouro].filter(Boolean).join(' ')+(j.numero?', '+j.numero:'')+(j.complemento?' - '+j.complemento:'')+(j.bairro?' · '+j.bairro:''),cep:j.cep||''}:{};
-  db.collection('clientes').add(Object.assign({nome,cnpj:document.getElementById('nc-cnpj').value,seg:document.getElementById('nc-seg').value,cidade:document.getElementById('nc-cidade').value,uf:document.getElementById('nc-uf').value,email,tel:document.getElementById('nc-tel').value,resp:document.getElementById('nc-resp').value,obs:document.getElementById('nc-obs').value},extra))
+  db.collection('clientes').add(Object.assign({nome,cnpj:document.getElementById('nc-cnpj').value,seg:document.getElementById('nc-seg').value,cidade:document.getElementById('nc-cidade').value,uf:document.getElementById('nc-uf').value,email,tel:document.getElementById('nc-tel').value,resp:document.getElementById('nc-resp').value,contabilidade:document.getElementById('nc-contab').value.trim(),obs:document.getElementById('nc-obs').value},extra))
     .then(()=>{ closeModal('modal-novo-cliente'); limparNovoCliente(); });
 }
 
@@ -1633,6 +1647,13 @@ function populateSelects(){
   if(nf) nf.innerHTML=Object.entries(APP.fluxos).map(([k,f])=>`<option value="${k}">${f.nome}</option>`).join('');
   const fc=document.getElementById('lic-fc');
   if(fc){ const atual=fc.value; fc.innerHTML='<option value="">Todos os clientes</option>'+APP.clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join(''); if(atual) fc.value=atual; }
+  const contabs=[...new Set(APP.clientes.map(c=>c.contabilidade||'Sem contabilidade'))].sort((a,b)=>a.localeCompare(b));
+  const pct=document.getElementById('proc-fct');
+  if(pct){ const atual=pct.value; pct.innerHTML='<option value="">Todas as contabilidades</option>'+contabs.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(''); if(atual) pct.value=atual; }
+  const dlc=document.getElementById('dl-clientes');
+  if(dlc) dlc.innerHTML=APP.clientes.map(c=>`<option value="${esc(c.nome)}">${esc(c.cnpj||'')}</option>`).join('');
+  const dlct=document.getElementById('dl-contab');
+  if(dlct) dlct.innerHTML=contabs.filter(n=>n!=='Sem contabilidade').map(n=>`<option value="${esc(n)}">`).join('');
   const pfr=document.getElementById('proc-fr');
   if(pfr){ const atual=pfr.value; pfr.innerHTML='<option value="">Todos os responsáveis</option>'+APP.equipe.map(e=>`<option value="${e.nome}">${e.nome}</option>`).join(''); if(atual) pfr.value=atual; }
 }
